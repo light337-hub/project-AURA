@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA Login</title>
+<meta name="description" content="Sign in to AURA — AI-Powered Enterprise Decision Intelligence Platform">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/common/login.css') }}">
+</head>
+
+<body>
+
+<div class="aura-login">
+
+    <!-- ============ LEFT: BRAND / ATMOSPHERE PANEL ============ -->
+    <section class="aura-brand" aria-hidden="true">
+
+        <!-- Ambient layers: mesh gradient + grid + neural network + particles -->
+        <div class="aura-mesh"></div>
+        <div class="aura-grid"></div>
+
+        <svg class="aura-neural" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice">
+            <g class="aura-neural-lines">
+                <line x1="120" y1="160" x2="340" y2="260"></line>
+                <line x1="340" y1="260" x2="580" y2="180"></line>
+                <line x1="340" y1="260" x2="300" y2="470"></line>
+                <line x1="580" y1="180" x2="760" y2="320"></line>
+                <line x1="300" y1="470" x2="540" y2="520"></line>
+                <line x1="540" y1="520" x2="760" y2="320"></line>
+                <line x1="540" y1="520" x2="480" y2="720"></line>
+                <line x1="300" y1="470" x2="150" y2="640"></line>
+                <line x1="480" y1="720" x2="700" y2="760"></line>
+                <line x1="760" y1="320" x2="820" y2="560"></line>
+                <line x1="820" y1="560" x2="700" y2="760"></line>
+            </g>
+            <g class="aura-neural-nodes">
+                <circle cx="120" cy="160" r="4"></circle>
+                <circle cx="340" cy="260" r="5"></circle>
+                <circle cx="580" cy="180" r="4"></circle>
+                <circle cx="760" cy="320" r="5"></circle>
+                <circle cx="300" cy="470" r="4"></circle>
+                <circle cx="540" cy="520" r="6"></circle>
+                <circle cx="150" cy="640" r="4"></circle>
+                <circle cx="480" cy="720" r="4"></circle>
+                <circle cx="700" cy="760" r="5"></circle>
+                <circle cx="820" cy="560" r="4"></circle>
+            </g>
+        </svg>
+
+        <div class="aura-particles">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="aura-brand-content">
+
+            <div class="aura-mark" role="img" aria-label="AURA logo">
+    <img
+        src="{{ url_for('static', filename='images/logo/aura-logo-color.png') }}"
+        alt="AURA Logo"
+        class="aura-logo">
+</div>
+            <h1 class="aura-wordmark">AURA</h1>
+            <p class="aura-tagline">Artificial Unified Resource Analytics</p>
+            <p class="aura-subtitle">AI&#8209;Powered Enterprise Decision Intelligence Platform</p>
+
+            <ul class="aura-feature-list">
+                <li><span class="aura-feature-dot"></span>Real&#8209;time organizational intelligence</li>
+                <li><span class="aura-feature-dot"></span>Predictive workforce &amp; risk analytics</li>
+                <li><span class="aura-feature-dot"></span>Enterprise&#8209;grade security &amp; governance</li>
+            </ul>
+
+        </div>
+
+        <div class="aura-brand-footer">
+            <span>&copy; <span id="aura-year">2026</span> AURA Systems</span>
+            <span class="aura-dot-sep">&middot;</span>
+            <span>Enterprise Decision Intelligence Platform</span>
+        </div>
+
+    </section>
+
+    <!-- ============ RIGHT: LOGIN PANEL ============ -->
+    <section class="aura-login-panel">
+
+        <div class="aura-login-card">
+
+            <div class="aura-status-row">
+                <span class="aura-status-chip">
+                    <span class="aura-status-dot"></span>
+                    AI Systems Operational
+                </span>
+                <time class="aura-clock" id="aura-clock" datetime="">&nbsp;</time>
+            </div>
+
+            <div class="aura-card-head">
+                <h2>Welcome back</h2>
+                <p>Sign in to access your executive command center.</p>
+            </div>
+
+            <form class="aura-form" action="/login" method="POST" novalidate>
+
+                <div class="aura-field">
+                    <label for="username" class="aura-label">Email Address</label>
+                    <div class="aura-input-wrap">
+                        <svg class="aura-input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M4.5 20.2c1.4-3.6 4.4-5.7 7.5-5.7s6.1 2.1 7.5 5.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <input
+                            id="username"
+                            type="text"
+                            name="username"
+                            placeholder="Enter your email"
+                            autocomplete="username"
+                            required>
+                    </div>
+                </div>
+
+                <div class="aura-field">
+                    <label for="password" class="aura-label">Password</label>
+                    <div class="aura-input-wrap">
+                        <svg class="aura-input-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
+                            <path d="M8 10.5V7.8a4 4 0 1 1 8 0v2.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            placeholder="Password"
+                            autocomplete="current-password"
+                            required>
+                        <button type="button" class="aura-toggle-visibility" id="aura-toggle-pw" aria-label="Show password" aria-pressed="false">
+                            <svg class="aura-eye-open" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                                <circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.6"/>
+                            </svg>
+                            <svg class="aura-eye-closed" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+                                <path d="M3.5 3.5l17 17M9.9 9.9a2.7 2.7 0 0 0 3.9 3.9M6.3 6.6C3.9 8.3 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.7 0 3.2-.4 4.5-1.1M14.9 5.8c-.9-.2-1.9-.3-2.9-.3-6 0-9.5 6.5-9.5 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="aura-form-meta">
+                    <label class="aura-checkbox">
+                        <input type="checkbox" name="remember">
+                        <span>Keep me signed in</span>
+                    </label>
+                    <a href="#" class="aura-forgot" tabindex="0">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="aura-submit">
+                    <span>Sign in</span>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+
+            </form>
+
+            <div class="aura-security-row">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="5" y="10.5" width="14" height="9.5" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M8 10.5V7.8a4 4 0 1 1 8 0v2.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <span>Secured with end&#8209;to&#8209;end SSL encryption</span>
+            </div>
+
+            <div class="aura-card-footer">
+                <span>AURA v1.0</span>
+                <span class="aura-dot-sep">&middot;</span>
+                <span>Enterprise Decision Intelligence Platform</span>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---- copyright year ---- */
+    var yearEl = document.getElementById("aura-year");
+    if (yearEl) { yearEl.textContent = new Date().getFullYear(); }
+
+    /* ---- password visibility toggle (cosmetic only — field name/type on submit unaffected) ---- */
+    var toggleBtn = document.getElementById("aura-toggle-pw");
+    var pwInput = document.getElementById("password");
+    if (toggleBtn && pwInput) {
+        toggleBtn.addEventListener("click", function () {
+            var isHidden = pwInput.type === "password";
+            pwInput.type = isHidden ? "text" : "password";
+            toggleBtn.setAttribute("aria-pressed", String(isHidden));
+            toggleBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+            toggleBtn.querySelector(".aura-eye-open").hidden = isHidden;
+            toggleBtn.querySelector(".aura-eye-closed").hidden = !isHidden;
+        });
+    }
+
+    /* ---- live clock, ticks every second with a quick crossfade ---- */
+    var clockEl = document.getElementById("aura-clock");
+    if (clockEl) {
+        var renderClock = function () {
+            var now = new Date();
+            var formatted = now.toLocaleString(undefined, {
+                weekday: "short", month: "short", day: "numeric",
+                hour: "2-digit", minute: "2-digit", second: "2-digit"
+            });
+            clockEl.classList.add("is-updating");
+            window.setTimeout(function () {
+                clockEl.textContent = formatted;
+                clockEl.setAttribute("datetime", now.toISOString());
+                clockEl.classList.remove("is-updating");
+            }, 90);
+        };
+        renderClock();
+        window.setInterval(renderClock, 1000);
+    }
+
+    /* ---- button ripple: purely visual click feedback, self-removing ---- */
+    var submitBtn = document.querySelector(".aura-submit");
+    if (submitBtn) {
+        submitBtn.addEventListener("click", function (e) {
+            var rect = submitBtn.getBoundingClientRect();
+            var size = Math.max(rect.width, rect.height) * 1.6;
+            var ripple = document.createElement("span");
+            ripple.className = "aura-ripple";
+            ripple.style.width = size + "px";
+            ripple.style.height = size + "px";
+            ripple.style.left = (e.clientX - rect.left - size / 2) + "px";
+            ripple.style.top = (e.clientY - rect.top - size / 2) + "px";
+            submitBtn.appendChild(ripple);
+            ripple.addEventListener("animationend", function () { ripple.remove(); });
+        });
+    }
+
+    if (reduceMotion) { return; } // everything below is continuous ambient motion
+
+    /* ---- top up the particle field (10 in markup -> ~55 more, randomized) ---- */
+    var particleField = document.querySelector(".aura-particles");
+    if (particleField) {
+        var hues = ["var(--aura-cyan)", "var(--aura-violet)"];
+        var glow = ["rgba(79,209,255,.5)", "rgba(124,92,255,.5)"];
+        for (var i = 0; i < 55; i++) {
+            var span = document.createElement("span");
+            var hueIdx = Math.random() > 0.5 ? 1 : 0;
+            var size = (1.5 + Math.random() * 3).toFixed(1);
+            span.style.position = "absolute";
+            span.style.top = (Math.random() * 100).toFixed(1) + "%";
+            span.style.left = (Math.random() * 100).toFixed(1) + "%";
+            span.style.width = size + "px";
+            span.style.height = size + "px";
+            span.style.borderRadius = "50%";
+            span.style.background = hues[hueIdx];
+            span.style.boxShadow = "0 0 " + (size * 2.6).toFixed(0) + "px " + (size * 0.7).toFixed(0) + "px " + glow[hueIdx];
+            span.style.opacity = (0.25 + Math.random() * 0.45).toFixed(2);
+            span.style.animationDuration = (10 + Math.random() * 14).toFixed(1) + "s";
+            span.style.animationDelay = (-(Math.random() * 18)).toFixed(1) + "s";
+            particleField.appendChild(span);
+        }
+    }
+
+    /* ---- two soft glow blobs behind the brand content ---- */
+    var brandPanel = document.querySelector(".aura-brand");
+    if (brandPanel) {
+        var content = brandPanel.querySelector(".aura-brand-content");
+        var blobA = document.createElement("div");
+        blobA.className = "aura-glow-blob aura-glow-blob--cyan";
+        blobA.style.width = "340px"; blobA.style.height = "340px";
+        blobA.style.left = "8%"; blobA.style.top = "8%";
+        var blobB = document.createElement("div");
+        blobB.className = "aura-glow-blob aura-glow-blob--violet";
+        blobB.style.width = "380px"; blobB.style.height = "380px";
+        blobB.style.right = "6%"; blobB.style.bottom = "4%";
+        brandPanel.insertBefore(blobA, content);
+        brandPanel.insertBefore(blobB, content);
+    }
+
+    /* ---- give each neural node its own drift vector ---- */
+    document.querySelectorAll(".aura-neural-nodes circle").forEach(function (node) {
+        node.style.setProperty("--nx", (Math.random() * 6 - 3).toFixed(1) + "px");
+        node.style.setProperty("--ny", (Math.random() * 6 - 3).toFixed(1) + "px");
+        node.style.animationDuration = (5.5 + Math.random() * 3).toFixed(1) + "s, " + (6 + Math.random() * 3).toFixed(1) + "s";
+    });
+
+    /* ---- one rAF loop: mouse parallax + card idle float + 3D hover tilt ---- */
+    var mesh = document.querySelector(".aura-mesh");
+    var particles = document.querySelector(".aura-particles");
+    var neural = document.querySelector(".aura-neural");
+    var logo = document.querySelector(".aura-mark");
+    var card = document.querySelector(".aura-login-card");
+
+    if (card) {
+        var targetX = 0, targetY = 0, curX = 0, curY = 0;
+        var hovering = false, hoverX = 0, hoverY = 0;
+        var curTiltX = 0, curTiltY = 0;
+        var t0 = performance.now();
+
+        window.addEventListener("mousemove", function (e) {
+            targetX = (e.clientX / window.innerWidth) * 2 - 1;
+            targetY = (e.clientY / window.innerHeight) * 2 - 1;
+        }, { passive: true });
+
+        card.addEventListener("mouseenter", function () {
+            hovering = true;
+            card.classList.add("is-hovering");
+        });
+        card.addEventListener("mousemove", function (e) {
+            var rect = card.getBoundingClientRect();
+            hoverX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            hoverY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        }, { passive: true });
+        card.addEventListener("mouseleave", function () {
+            hovering = false;
+            card.classList.remove("is-hovering");
+        });
+
+        var lerp = function (a, b, n) { return a + (b - a) * n; };
+
+        var frame = function (now) {
+            var elapsed = (now - t0) / 1000;
+            curX = lerp(curX, targetX, 0.06);
+            curY = lerp(curY, targetY, 0.06);
+
+            if (mesh) mesh.style.transform = "translate3d(" + (curX * 8) + "px, " + (curY * 6) + "px, 0)";
+            if (particles) particles.style.transform = "translate3d(" + (curX * 12) + "px, " + (curY * 10) + "px, 0)";
+            if (neural) neural.style.transform = "translate3d(" + (curX * 16) + "px, " + (curY * 12) + "px, 0)";
+            if (logo) {
+                var logoIdleRot = Math.sin(elapsed * 0.7) * 2;
+                logo.style.transform =
+                    "translate3d(" + (curX * 5) + "px, " + (curY * 4 - Math.abs(Math.sin(elapsed * 0.5)) * 1.5) + "px, 0) " +
+                    "rotate(" + (logoIdleRot + curX * 3) + "deg)";
+            }
+
+            var targetTiltX, targetTiltY, targetShiftX, targetShiftY, targetLift;
+            if (hovering) {
+                targetTiltX = hoverY * -5;
+                targetTiltY = hoverX * 5;
+                targetShiftX = curX * 4 + hoverX * 3;
+                targetShiftY = curY * 3 + hoverY * 3;
+                targetLift = -4;
+            } else {
+                var floatY = Math.sin(elapsed * (2 * Math.PI / 10)) * 8;
+                var floatRot = Math.sin(elapsed * (2 * Math.PI / 12)) * 0.5;
+                targetTiltX = floatRot * -1;
+                targetTiltY = floatRot;
+                targetShiftX = curX * 4;
+                targetShiftY = floatY + curY * 3;
+                targetLift = 0;
+            }
+
+            curTiltX = lerp(curTiltX, targetTiltX, hovering ? 0.12 : 0.04);
+            curTiltY = lerp(curTiltY, targetTiltY, hovering ? 0.12 : 0.04);
+
+            card.style.transform =
+                "translate3d(" + targetShiftX.toFixed(2) + "px, " + (targetShiftY + targetLift).toFixed(2) + "px, 0) " +
+                "rotateX(" + curTiltX.toFixed(2) + "deg) rotateY(" + curTiltY.toFixed(2) + "deg)";
+
+            requestAnimationFrame(frame);
+        };
+
+        // let the CSS entrance animation finish before this loop takes
+        // over the transform property, so they never fight each other
+        window.setTimeout(function () { requestAnimationFrame(frame); }, 1150);
+    }
+})();
+</script>
+
+</body>
+</html>

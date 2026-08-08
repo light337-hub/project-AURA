@@ -1,0 +1,741 @@
+/* ===========================================================
+   AURA — Business Health (Employee Edition)
+   business_health_employee.css
+   Production-ready stylesheet — matches manager dashboard's
+   design language in a simplified, personal-workspace form.
+   Uses ONLY class names already present in
+   business_health_employee.html. No HTML/JS changes required.
+   =========================================================== */
+
+/* ---------------------------------------------------------
+   1. DESIGN TOKENS
+   --------------------------------------------------------- */
+.eh-page {
+    --bg: #0B1220;
+    --bg-secondary: #0A1224;
+    --card: #121B2E;
+    --surface-2: #16213A;
+
+    --glass: rgba(255, 255, 255, 0.04);
+    --glass-strong: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.06);
+    --border-strong: rgba(255, 255, 255, 0.14);
+
+    --text: #F8FAFC;
+    --text-light: #C3CEDD;
+    --text-muted: #94A3B8;
+
+    --accent: #35D7FF;
+    --accent-glow: rgba(53, 215, 255, 0.35);
+    --accent-dim: rgba(53, 215, 255, 0.12);
+
+    --green: #34D399;
+    --amber: #FBBF24;
+    --blue: #3B82F6;
+    --purple: #8B5CF6;
+    --red: #F87171;
+
+    --radius: 18px;
+    --radius-sm: 12px;
+    --radius-pill: 999px;
+
+    --shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 20px 45px rgba(0, 0, 0, 0.45);
+    --shadow-glow: 0 0 0 1px rgba(53, 215, 255, 0.18), 0 15px 35px rgba(0, 0, 0, 0.35);
+
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --transition: all 0.3s var(--ease);
+
+    --font-display: 'Manrope', 'Segoe UI Variable', system-ui, -apple-system, sans-serif;
+    --font-body: 'Inter', 'Segoe UI Variable', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+
+    --gap: 22px;
+}
+
+/* ---------------------------------------------------------
+   2. RESET / BASE
+   --------------------------------------------------------- */
+.eh-page,
+.eh-page * {
+    box-sizing: border-box;
+}
+
+.eh-page {
+    position: relative;
+    min-height: 100vh;
+    padding: 30px;
+    background:
+        radial-gradient(circle at top right, rgba(53, 215, 255, 0.14), transparent 38%),
+        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.10), transparent 40%),
+        linear-gradient(180deg, var(--bg), var(--bg-secondary));
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+.eh-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+}
+
+/* Custom scrollbar for the page itself */
+.eh-page::-webkit-scrollbar {
+    width: 8px;
+}
+.eh-page::-webkit-scrollbar-track {
+    background: transparent;
+}
+.eh-page::-webkit-scrollbar-thumb {
+    background: rgba(53, 215, 255, 0.25);
+    border-radius: 8px;
+}
+.eh-page::-webkit-scrollbar-thumb:hover {
+    background: rgba(53, 215, 255, 0.45);
+}
+
+/* ---------------------------------------------------------
+   3. SECTION RHYTHM + ENTRANCE ANIMATION
+   --------------------------------------------------------- */
+.eh-section {
+    margin-bottom: 28px;
+}
+.eh-section:last-of-type {
+    margin-bottom: 0;
+}
+
+@keyframes eh-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .eh-page *,
+    .eh-page *::before,
+    .eh-page *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+    }
+}
+
+/* Generic elevated card behavior shared by KPI + panel cards */
+.eh-card {
+    animation: eh-fade-up 0.5s var(--ease) both;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.eh-kpi-grid .eh-kpi:nth-child(1) { animation-delay: 0.03s; }
+.eh-kpi-grid .eh-kpi:nth-child(2) { animation-delay: 0.07s; }
+.eh-kpi-grid .eh-kpi:nth-child(3) { animation-delay: 0.11s; }
+.eh-kpi-grid .eh-kpi:nth-child(4) { animation-delay: 0.15s; }
+
+/* ---------------------------------------------------------
+   4. HEADER
+   --------------------------------------------------------- */
+.eh-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding: 30px 32px;
+    background: linear-gradient(135deg, var(--glass-strong), var(--glass));
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+}
+
+.eh-header::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    right: -8%;
+    width: 320px;
+    height: 320px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.eh-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.eh-brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(53, 215, 255, 0.20), rgba(59, 130, 246, 0.14));
+    border: 1px solid rgba(53, 215, 255, 0.35);
+    color: var(--accent);
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(53, 215, 255, 0.15);
+}
+
+.eh-brand h1 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.eh-brand p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+}
+
+.eh-header-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+}
+
+.eh-mini-stat {
+    text-align: right;
+}
+
+.eh-metric-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.eh-mini-value {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-light);
+}
+
+.eh-live-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    padding: 9px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.05em;
+    font-family: var(--font-mono);
+}
+
+.eh-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: eh-pulse 2.1s infinite;
+    flex-shrink: 0;
+}
+
+@keyframes eh-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); opacity: 1; }
+    70% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); opacity: 0.7; }
+}
+
+/* ---------------------------------------------------------
+   5. KPI GRID
+   --------------------------------------------------------- */
+.eh-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+}
+
+.eh-kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(150deg, var(--glass-strong), var(--glass)), var(--card);
+    background-blend-mode: overlay;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    min-height: 178px;
+    position: relative;
+    overflow: hidden;
+}
+
+.eh-kpi::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.03), transparent 55%);
+    pointer-events: none;
+}
+
+.eh-kpi:hover{
+    transform:translateY(-8px);
+    box-shadow:
+        0 20px 45px rgba(0,0,0,.45),
+        0 0 25px rgba(53,215,255,.08);
+}
+
+.eh-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+}
+
+.eh-kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.eh-kpi:hover .eh-kpi-icon {
+    transform: scale(1.06);
+    box-shadow:
+        0 0 18px rgba(53,215,255,.18);
+}
+
+.eh-kpi-value {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    margin-top: 4px;
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+}
+
+.eh-kpi-caption {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    margin-top: 8px;
+    position: relative;
+    z-index: 1;
+}
+
+.eh-kpi-sub {
+    font-size: 12.5px;
+    color: var(--text-light);
+    margin-top: 6px;
+    line-height: 1.45;
+    font-weight: 400;
+    position: relative;
+    z-index: 1;
+}
+
+.eh-kpi-bar {
+    width: 100%;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+    margin-top: 12px;
+    position: relative;
+    z-index: 1;
+}
+
+.eh-kpi-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    width: 0%;
+    transition: width 1s var(--ease);
+}
+
+/* ---------------------------------------------------------
+   6. PANEL CARDS (AI Assistant / Recommendations)
+   --------------------------------------------------------- */
+.eh-panel {
+    position: relative;
+    background: linear-gradient(150deg, var(--glass-strong), var(--glass)), var(--card);
+    background-blend-mode: overlay;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    overflow: hidden;
+}
+
+.eh-panel:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-hover);
+}
+
+.eh-panel-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.eh-panel-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    background: var(--accent-dim);
+    color: var(--accent);
+}
+
+.eh-panel-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+
+.eh-panel-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* ---------------------------------------------------------
+   7. AI INSIGHT CARDS
+   --------------------------------------------------------- */
+.eh-insight-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.eh-insight-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    background: var(--surface-2);
+    transition: var(--transition);
+    animation: eh-fade-up 0.5s var(--ease) both;
+}
+
+.eh-insight-list .eh-insight-card:nth-child(1) { animation-delay: 0.04s; }
+.eh-insight-list .eh-insight-card:nth-child(2) { animation-delay: 0.08s; }
+.eh-insight-list .eh-insight-card:nth-child(3) { animation-delay: 0.12s; }
+.eh-insight-list .eh-insight-card:nth-child(4) { animation-delay: 0.16s; }
+.eh-insight-list .eh-insight-card:nth-child(5) { animation-delay: 0.20s; }
+
+.eh-insight-card:hover {
+    transform: translateX(5px);
+    background: rgba(53, 215, 255, 0.06);
+    border-color: rgba(53, 215, 255, 0.2);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+.eh-insight-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-dim);
+    color: var(--accent);
+    font-size: 15px;
+    transition: transform 0.3s ease;
+}
+
+.eh-insight-card:hover .eh-insight-icon {
+    transform: scale(1.08) rotate(-4deg);
+}
+
+.eh-insight-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-light);
+    line-height: 1.6;
+    padding-top: 2px;
+}
+
+/* ---------------------------------------------------------
+   8. RECOMMENDATION CARDS
+   --------------------------------------------------------- */
+.eh-reco-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.eh-reco-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    background: var(--surface-2);
+    transition: var(--transition);
+    animation: eh-fade-up 0.5s var(--ease) both;
+}
+
+.eh-reco-list .eh-reco-card:nth-child(1) { animation-delay: 0.04s; }
+.eh-reco-list .eh-reco-card:nth-child(2) { animation-delay: 0.08s; }
+.eh-reco-list .eh-reco-card:nth-child(3) { animation-delay: 0.12s; }
+.eh-reco-list .eh-reco-card:nth-child(4) { animation-delay: 0.16s; }
+.eh-reco-list .eh-reco-card:nth-child(5) { animation-delay: 0.20s; }
+
+.eh-reco-card:hover {
+    transform: translateY(-4px);
+    background: rgba(52, 211, 153, 0.06);
+    border-color: rgba(52, 211, 153, 0.25);
+    box-shadow: var(--shadow-hover);
+}
+
+.eh-reco-bullet {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(52, 211, 153, 0.12);
+    color: var(--green);
+    font-size: 15px;
+    transition: transform 0.3s ease;
+}
+
+.eh-reco-card:hover .eh-reco-bullet {
+    transform: scale(1.08) rotate(4deg);
+}
+
+.eh-reco-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-light);
+    line-height: 1.6;
+    padding-top: 2px;
+}
+
+/* ---------------------------------------------------------
+   9. EMPTY STATES (graceful fallback if loops render nothing)
+   --------------------------------------------------------- */
+.eh-insight-list:empty::after {
+    content: "No insights available right now.";
+    display: block;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    padding: 18px 4px;
+}
+
+.eh-reco-list:empty::after {
+    content: "No recommendations available right now.";
+    display: block;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    padding: 18px 4px;
+}
+
+/* ---------------------------------------------------------
+   10. FOCUS STATES (accessibility, no HTML/JS change needed)
+   --------------------------------------------------------- */
+.eh-page a:focus-visible,
+.eh-page button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+/* ---------------------------------------------------------
+   11. RESPONSIVE — DESKTOP / LAPTOP
+   --------------------------------------------------------- */
+@media (max-width: 1300px) {
+    .eh-kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+    }
+}
+
+/* ---------------------------------------------------------
+   12. RESPONSIVE — TABLET
+   --------------------------------------------------------- */
+@media (max-width: 991.98px) {
+    .eh-page {
+        padding: 24px;
+    }
+
+    .eh-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .eh-header {
+        padding: 26px 24px;
+    }
+
+    .eh-brand h1 {
+        font-size: 26px;
+    }
+
+    .eh-panel {
+        padding: 22px;
+    }
+
+    .eh-kpi {
+        min-height: 160px;
+        padding: 20px;
+    }
+
+    .eh-kpi-value {
+        font-size: 28px;
+    }
+}
+
+/* ---------------------------------------------------------
+   13. RESPONSIVE — MOBILE
+   --------------------------------------------------------- */
+@media (max-width: 575.98px) {
+    .eh-page {
+        padding: 16px;
+    }
+
+    .eh-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px;
+        gap: 14px;
+    }
+
+    .eh-header-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .eh-brand h1 {
+        font-size: 22px;
+    }
+
+    .eh-kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .eh-kpi {
+        min-height: auto;
+        padding: 20px;
+    }
+
+    .eh-kpi-value {
+        font-size: 30px;
+    }
+
+    .eh-panel {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .eh-panel-header {
+        gap: 12px;
+    }
+
+    .eh-panel-title {
+        font-size: 17px;
+    }
+
+    .eh-insight-card,
+    .eh-reco-card {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .eh-insight-icon,
+    .eh-reco-bullet {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+    }
+}
+
+/* ---------------------------------------------------------
+   14. PRINT (optional graceful degrade)
+   --------------------------------------------------------- */
+@media print {
+    .eh-page {
+        background: #fff !important;
+        color: #000 !important;
+        padding: 0.4in !important;
+    }
+
+    .eh-live-chip {
+        display: none !important;
+    }
+
+    .eh-header,
+    .eh-panel,
+    .eh-kpi {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+        background: #fff !important;
+    }
+
+    .eh-kpi:hover,
+    .eh-panel:hover,
+    .eh-insight-card:hover,
+    .eh-reco-card:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+}

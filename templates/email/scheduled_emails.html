@@ -1,0 +1,203 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>Scheduled Emails</h2>
+
+<div class="row mb-3 mt-3">
+
+    <div class="col-md-4">
+        <div class="panel-aura">
+            <div class="text-white-50" style="font-size:0.8rem;">Total Schedules</div>
+            <div class="fs-4 fw-bold">{{ total_schedules }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel-aura">
+            <div class="text-white-50" style="font-size:0.8rem;">Active</div>
+            <div class="fs-4 fw-bold">{{ active_schedules }}</div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="panel-aura">
+            <div class="text-white-50" style="font-size:0.8rem;">Disabled</div>
+            <div class="fs-4 fw-bold">{{ inactive_schedules }}</div>
+        </div>
+    </div>
+
+</div>
+
+<form method="GET" class="mb-3">
+
+<div class="input-group">
+
+    <input
+        type="text"
+        name="search"
+        class="form-control"
+        placeholder="Search by Report Type, Frequency or Recipient..."
+        value="{{ search }}">
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+
+<a href="{{ url_for('email.scheduled_emails_list') }}"
+   class="btn btn-secondary">
+    Clear
+</a>
+
+</div>
+
+</form>
+
+<div class="mb-3">
+    <a href="{{ url_for('email.add_scheduled_email') }}" class="btn btn-primary">
+        + Add Schedule
+    </a>
+
+    <a href="{{ url_for('email.email_dashboard') }}" class="btn btn-secondary">
+        Back to Email Center
+    </a>
+</div>
+
+<table class="table table-dark table-hover">
+
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Report Type</th>
+    <th>Frequency</th>
+    <th>Day</th>
+    <th>Time</th>
+    <th>Recipient</th>
+    <th>Status</th>
+    <th>Last Sent</th>
+    <th>Next Run</th>
+    <th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for schedule in schedules %}
+
+<tr>
+
+    <td>{{ schedule.schedule_id }}</td>
+
+    <td>{{ schedule.report_type }}</td>
+
+    <td>{{ schedule.frequency }}</td>
+
+    <td>
+        {% if schedule.frequency == "Weekly" %}
+            {{ schedule.day_of_week }}
+        {% elif schedule.frequency == "Monthly" %}
+            Day {{ schedule.day_of_month }}
+        {% else %}
+            -
+        {% endif %}
+    </td>
+
+    <td>{{ schedule.send_time }}</td>
+
+    <td>{{ schedule.recipient_email }}</td>
+
+    <td>
+        {% if schedule.enabled == 1 %}
+            <span class="badge bg-success">Enabled</span>
+        {% else %}
+            <span class="badge bg-danger">Disabled</span>
+        {% endif %}
+    </td>
+
+    <td>{{ schedule.last_sent or "Never" }}</td>
+
+    <td>{{ schedule.next_run or "Not Scheduled" }}</td>
+
+    <td>
+
+        <a href="{{ url_for('email.edit_scheduled_email', schedule_id=schedule.schedule_id) }}"
+           class="btn btn-warning btn-sm">
+            Edit
+        </a>
+
+        {% if schedule.enabled == 1 %}
+            <a href="{{ url_for('email.toggle_scheduled_email', schedule_id=schedule.schedule_id) }}"
+               class="btn btn-secondary btn-sm">
+                Disable
+            </a>
+        {% else %}
+            <a href="{{ url_for('email.toggle_scheduled_email', schedule_id=schedule.schedule_id) }}"
+               class="btn btn-success btn-sm">
+                Enable
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('email.delete_scheduled_email', schedule_id=schedule.schedule_id) }}"
+           class="btn btn-danger btn-sm"
+           onclick="return confirm('Delete this schedule?');">
+            Delete
+        </a>
+
+    </td>
+
+</tr>
+
+{% else %}
+
+<tr>
+    <td colspan="10" class="text-center text-white-50">
+        No scheduled emails found.
+    </td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+<nav class="mt-4">
+
+<ul class="pagination justify-content-center">
+
+{% if page > 1 %}
+<li class="page-item">
+<a class="page-link"
+href="{{ url_for('email.scheduled_emails_list') }}?page={{ page-1 }}&search={{ search }}">
+Previous
+</a>
+</li>
+{% endif %}
+
+{% for p in range(1, total_pages + 1) %}
+
+<li class="page-item {% if p == page %}active{% endif %}">
+
+<a class="page-link"
+href="{{ url_for('email.scheduled_emails_list') }}?page={{ p }}&search={{ search }}">
+{{ p }}
+</a>
+
+</li>
+
+{% endfor %}
+
+{% if page < total_pages %}
+<li class="page-item">
+<a class="page-link"
+href="{{ url_for('email.scheduled_emails_list') }}?page={{ page+1 }}&search={{ search }}">
+Next
+</a>
+</li>
+{% endif %}
+
+</ul>
+
+</nav>
+
+{% endblock %}

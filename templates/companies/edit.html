@@ -1,0 +1,81 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>Edit Company</h2>
+
+<form method="POST">
+
+<div class="mb-3">
+<label>Company Name</label>
+<input type="text"
+name="company_name"
+class="form-control"
+value="{{ company.company_name }}"
+required>
+</div>
+
+<div class="mb-3">
+<label>Company Code</label>
+<input type="text"
+name="company_code"
+class="form-control"
+value="{{ company.company_code }}"
+required>
+</div>
+
+<div class="mb-3">
+<label>Industry</label>
+<input type="text"
+name="industry"
+class="form-control"
+value="{{ company.industry }}"
+required>
+</div>
+
+<div class="mb-3">
+<label>Email</label>
+<input type="email"
+name="email"
+class="form-control"
+value="{{ company.email }}">
+</div>
+
+<div class="mb-3">
+<label>Phone</label>
+<input type="text"
+name="phone"
+class="form-control"
+value="{{ company.phone }}">
+</div>
+
+<div class="mb-3">
+<label>Status</label>
+
+<select name="status" class="form-control">
+
+<option value="Active"
+{% if company.status=="Active" %}selected{% endif %}>
+Active
+</option>
+
+<option value="Inactive"
+{% if company.status=="Inactive" %}selected{% endif %}>
+Inactive
+</option>
+
+</select>
+
+</div>
+
+<button class="btn btn-warning">
+Update Company
+</button>
+
+<a href="/companies" class="btn btn-secondary">
+Cancel
+</a>
+
+</form>
+
+{% endblock %}

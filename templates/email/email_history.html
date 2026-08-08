@@ -1,0 +1,347 @@
+{# templates/email/email_history.html #}
+{% extends "layout.html" %}
+
+{% block head %}
+<style>
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .history-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 6px;
+        letter-spacing: -0.01em;
+    }
+    .history-header p {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .kpi-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .kpi-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        background: rgba(79, 209, 255, 0.12);
+        color: #4FD1FF;
+        flex-shrink: 0;
+    }
+    .kpi-icon.sent {
+        background: rgba(34, 197, 94, 0.12);
+        color: #4ADE80;
+    }
+    .kpi-icon.failed {
+        background: rgba(248, 113, 113, 0.12);
+        color: #F87171;
+    }
+    .kpi-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.2;
+    }
+    .kpi-label {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.55);
+        font-weight: 500;
+    }
+
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+    .search-form {
+        display: flex;
+        gap: 8px;
+        flex: 1;
+        max-width: 460px;
+    }
+    .search-form input {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        width: 100%;
+    }
+    .search-form input:focus {
+        outline: none;
+        border-color: #4FD1FF;
+    }
+    .search-form input::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+    .status-pill {
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .status-sent {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ADE80;
+    }
+    .status-failed {
+        background: rgba(248, 113, 113, 0.15);
+        color: #F87171;
+    }
+    .status-default {
+        background: rgba(148, 163, 184, 0.15);
+        color: #94A3B8;
+    }
+
+    .history-table thead th {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #4FD1FF;
+        padding-bottom: 12px;
+    }
+    .history-table tbody td {
+        padding: 12px 8px;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.85);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        vertical-align: middle;
+    }
+    .history-table tbody tr:hover {
+        background: rgba(79, 209, 255, 0.04);
+    }
+
+    .pagination-aura {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+    .pagination-aura a,
+    .pagination-aura span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        color: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pagination-aura a:hover {
+        background: rgba(79, 209, 255, 0.1);
+        color: #4FD1FF;
+        border-color: rgba(79, 209, 255, 0.4);
+    }
+    .pagination-aura .active {
+        background: #4FD1FF;
+        color: #0B1220;
+        border-color: #4FD1FF;
+    }
+/* ===== Fix History Table ===== */
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.history-table,
+.history-table thead,
+.history-table tbody,
+.history-table tr,
+.history-table th,
+.history-table td {
+    background: transparent !important;
+}
+
+.history-table th {
+    color: #4FD1FF !important;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    text-align: left;
+    padding: 14px 10px;
+}
+
+.history-table td {
+    color: rgba(255,255,255,.90) !important;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    padding: 14px 10px;
+    vertical-align: middle;
+}
+
+.history-table tbody tr:hover td {
+    background: rgba(79,209,255,.05) !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="history-header">
+    <div>
+        <h1>Email History</h1>
+        <p>Review the full log of all outgoing enterprise emails.</p>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="card-aura kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-inbox"></i></div>
+            <div>
+                <div class="kpi-value">{{ total_emails }}</div>
+                <div class="kpi-label">Total Emails</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card-aura kpi-card">
+            <div class="kpi-icon sent"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+                <div class="kpi-value">{{ sent_emails }}</div>
+                <div class="kpi-label">Sent Emails</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card-aura kpi-card">
+            <div class="kpi-icon failed"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div>
+                <div class="kpi-value">{{ failed_emails }}</div>
+                <div class="kpi-label">Failed Emails</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card-aura kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-chart-simple"></i></div>
+            <div>
+                <div class="kpi-value">{{ success_rate }}%</div>
+                <div class="kpi-label">Success Rate</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card-aura">
+
+    <div class="toolbar">
+        <form class="search-form" method="get" action="{{ url_for('email.email_history') }}">
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search by recipient, subject, report or status..."
+            >
+            <button type="submit" class="btn-secondary-aura">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </form>
+    </div>
+
+    {% if history_records and history_records|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-borderless history-table mb-0">
+            <thead>
+                <tr>
+    <th>Sender</th>
+    <th>Role</th>
+    <th>Recipient Name</th>
+    <th>Recipient Email</th>
+    <th>Subject</th>
+    <th>Report</th>
+    <th>Status</th>
+    <th>Sent Time</th>
+</tr>
+            </thead>
+            <tbody>
+                {% for row in history_records %}
+                <tr>
+
+    <td>{{ row["sender_name"] or "-" }}</td>
+
+    <td>{{ row["sender_role"] or "-" }}</td>
+
+    <td>{{ row["recipient_name"] or "-" }}</td>
+
+    <td>{{ row["recipient_email"] or "-" }}</td>
+
+    <td>{{ row["subject"] or "-" }}</td>
+
+    <td>{{ row["report_name"] or "-" }}</td>
+                    <td>
+                        {% if row["status"] == "Sent" %}
+                        <span class="status-pill status-sent">Sent</span>
+                        {% elif row["status"] == "Failed" %}
+                        <span class="status-pill status-failed">Failed</span>
+                        {% else %}
+                        <span class="status-pill status-default">{{ row["status"] or "Unknown" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ row["sent_at"] or "-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination-aura">
+        {% if page > 1 %}
+        <a href="{{ url_for('email.email_history', search=search, page=page-1) }}">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span class="active">{{ p }}</span>
+            {% else %}
+            <a href="{{ url_for('email.email_history', search=search, page=p) }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page < total_pages %}
+        <a href="{{ url_for('email.email_history', search=search, page=page+1) }}">
+            <i class="fa-solid fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="panel-aura text-center py-5" style="color: rgba(255,255,255,0.5);">
+        <i class="fa-solid fa-envelope-circle-check mb-3" style="font-size: 2rem; color: rgba(79,209,255,0.4); display: block;"></i>
+        <div style="font-size: 1rem; color: rgba(255,255,255,0.7); font-weight: 600;">No email activity found</div>
+        <div style="font-size: 0.85rem; margin-top: 4px;">Once emails are sent, their history will appear here.</div>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

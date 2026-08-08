@@ -1,0 +1,320 @@
+{# templates/email/recipients.html #}
+{% extends "layout.html" %}
+
+{% block head %}
+<style>
+    .recipients-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .recipients-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 6px;
+        letter-spacing: -0.01em;
+    }
+    .recipients-header p {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+    .search-form {
+        display: flex;
+        gap: 8px;
+        flex: 1;
+        max-width: 420px;
+    }
+    .search-form input {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        width: 100%;
+    }
+    .search-form input:focus {
+        outline: none;
+        border-color: #4FD1FF;
+    }
+    .search-form input::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+    .status-pill {
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .status-active {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ADE80;
+    }
+    .status-inactive {
+        background: rgba(148, 163, 184, 0.15);
+        color: #94A3B8;
+    }
+
+    .recipients-table thead th {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #4FD1FF;
+        padding-bottom: 12px;
+    }
+    .recipients-table tbody td {
+        padding: 12px 8px;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.85);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        vertical-align: middle;
+    }
+    .recipients-table tbody tr:hover {
+        background: rgba(79, 209, 255, 0.04);
+    }
+
+    .recipients-table td,
+    .recipients-table th {
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .recipients-table td a {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .recipients-table td a:hover {
+        color: #4FD1FF;
+    }
+
+    .action-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: transparent;
+        color: rgba(255, 255, 255, 0.7);
+        transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        text-decoration: none;
+    }
+    .action-btn.edit:hover {
+        background: rgba(79, 209, 255, 0.12);
+        color: #4FD1FF;
+        border-color: rgba(79, 209, 255, 0.4);
+    }
+    .action-btn.delete:hover {
+        background: rgba(248, 113, 113, 0.12);
+        color: #F87171;
+        border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .pagination-aura {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+    .pagination-aura a,
+    .pagination-aura span {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        color: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .pagination-aura a:hover {
+        background: rgba(79, 209, 255, 0.1);
+        color: #4FD1FF;
+        border-color: rgba(79, 209, 255, 0.4);
+    }
+    .pagination-aura .active {
+        background: #4FD1FF;
+        color: #0B1220;
+        border-color: #4FD1FF;
+    }
+    /* Force AURA dark table */
+.recipients-table,
+.recipients-table thead,
+.recipients-table tbody,
+.recipients-table tr,
+.recipients-table th,
+.recipients-table td {
+    background: transparent !important;
+    color: rgba(255,255,255,.90) !important;
+}
+
+.recipients-table tbody tr:hover td {
+    background: rgba(79,209,255,.05) !important;
+}
+
+.recipients-table td a {
+    color: #ffffff !important;
+    text-decoration: none;
+}
+
+.recipients-table td a:hover {
+    color: #4FD1FF !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="recipients-header">
+    <div>
+        <h1>Recipient Management</h1>
+        <p>Manage email recipients used for scheduled reports and communications.</p>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} border-0" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="card-aura">
+
+    <div class="toolbar">
+        <form class="search-form" method="get" action="{{ url_for('email.recipients_list') }}">
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search by name, email, designation or department..."
+            >
+            <button type="submit" class="btn-secondary-aura">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </form>
+
+        <a href="{{ url_for('email.add_recipient') }}" class="btn-primary-aura">
+            <i class="fa-solid fa-plus"></i> Add Recipient
+        </a>
+    </div>
+
+    {% if recipients and recipients|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-borderless recipients-table mb-0">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Designation</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Created Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recipients %}
+                <tr>
+                    <td>{{ r["name"] }}</td>
+                    <td>{{ r["email"] }}</td>
+                    <td>{{ r["designation"] or "-" }}</td>
+                    <td>{{ r["department"] or "-" }}</td>
+                    <td>
+                        {% if r["active"] %}
+                        <span class="status-pill status-active">Active</span>
+                        {% else %}
+                        <span class="status-pill status-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r["created_at"] or "-" }}</td>
+                    <td>
+                        <div class="d-flex gap-2">
+
+                            <a href="{{ url_for('email.edit_recipient', recipient_id=r['recipient_id']) }}"
+                               class="action-btn edit"
+                               title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <form method="post"
+                                  action="{{ url_for('email.delete_recipient', recipient_id=r['recipient_id']) }}"
+                                  onsubmit="return confirm('Are you sure you want to delete this recipient? This action cannot be undone.');"
+                                  class="d-inline">
+
+                                <button type="submit"
+                                        class="action-btn delete"
+                                        title="Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination-aura">
+        {% if page > 1 %}
+        <a href="{{ url_for('email.recipients_list', search=search, page=page-1) }}">
+            <i class="fa-solid fa-chevron-left"></i>
+        </a>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == page %}
+            <span class="active">{{ p }}</span>
+            {% else %}
+            <a href="{{ url_for('email.recipients_list', search=search, page=p) }}">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page < total_pages %}
+        <a href="{{ url_for('email.recipients_list', search=search, page=page+1) }}">
+            <i class="fa-solid fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="panel-aura text-center py-4" style="color: rgba(255,255,255,0.5);">
+        <i class="fa-solid fa-user-slash mb-2" style="font-size: 1.5rem; color: rgba(79,209,255,0.4);"></i>
+        <div>No recipients found.</div>
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

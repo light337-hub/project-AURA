@@ -1,0 +1,1641 @@
+{% extends "layout.html" %}
+{% block title %}AURA | Executive Business Health Dashboard{% endblock %}
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+/* ===========================================================
+   AURA Business Health Theme v2
+   Premium Dark Glass Theme
+   =========================================================== */
+
+:root {
+    /* Background */
+    --bg: #060B16;
+    --bg-secondary: #0A1224;
+    --surface: #101A30;
+    --surface-2: #152341;
+
+    /* Glass */
+    --glass: rgba(255,255,255,.04);
+    --glass-strong: rgba(255,255,255,.06);
+    --border: rgba(255,255,255,.08);
+
+    /* Text */
+    --text: #EAF1FB;
+    --text-light: #9FB0CC;
+    --text-muted: #6B7C9C;
+
+    /* Accent */
+    --blue: #3B82F6;
+    --cyan: #22D3EE;
+    --green: #34D399;
+    --amber: #FBBF24;
+    --red: #F87171;
+    --purple: #8B5CF6;
+
+    /* Radius */
+    --radius: 20px;
+
+    /* Shadow */
+    --shadow: 0 12px 32px rgba(0,0,0,.35);
+
+    /* Compatibility aliases (mapped to dark theme) */
+    --ink: var(--text);
+    --ink-soft: var(--text-light);
+    --ink-faint: var(--text-muted);
+    --panel: var(--surface);
+    --panel-2: var(--surface-2);
+    --success: var(--green);
+    --warning: var(--amber);
+    --danger: var(--red);
+    --violet: var(--purple);
+    --border-hi: rgba(59,130,246,.35);
+    --shadow-card: var(--shadow);
+    --shadow-hover: 0 16px 40px rgba(0,0,0,.45);
+    --font-display: 'Manrope', 'Segoe UI Variable', system-ui, sans-serif;
+    --font-body: 'Inter', 'Segoe UI Variable', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    --gap: 24px;
+    --pad: 26px;
+    --radius-btn: 12px;
+    --radius-icon: 12px;
+    --radius-pill: 999px;
+    --transition: all 0.30s ease;
+    --space-1: 8px;
+    --space-2: 12px;
+    --space-3: 16px;
+    --space-4: 24px;
+    --space-5: 32px;
+}
+
+/* Page Background */
+.bh-page {
+    min-height: 100vh;
+    padding: 30px;
+    background:
+        radial-gradient(circle at top right, rgba(59,130,246,.18), transparent 35%),
+        radial-gradient(circle at bottom left, rgba(34,211,238,.12), transparent 35%),
+        linear-gradient(180deg, var(--bg), var(--bg-secondary));
+    color: var(--text);
+    font-family: var(--font-body);
+}
+.bh-page * { box-sizing: border-box; }
+.bh-container { max-width: 1520px; margin: 0 auto; padding-bottom: 40px; }
+
+/* All Panels */
+.bh-panel {
+    position: relative;
+    background: linear-gradient(145deg, var(--glass-strong), var(--glass));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    backdrop-filter: blur(18px);
+    box-shadow: var(--shadow);
+    padding: 26px;
+    overflow: hidden;
+}
+.bh-panel-elevated {
+    box-shadow: var(--shadow);
+    border-color: rgba(59,130,246,.25);
+}
+.bh-panel-subtle {
+    box-shadow: var(--shadow);
+}
+.bh-card {
+    transition: var(--transition);
+    height: 100%;
+    animation: bh-fade-up 0.45s ease both;
+}
+.bh-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(255,255,255,.18);
+}
+@keyframes bh-fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.bh-section:nth-child(1) .bh-card { animation-delay: 0.04s; }
+.bh-section:nth-child(2) .bh-card { animation-delay: 0.08s; }
+.bh-section:nth-child(3) .bh-card { animation-delay: 0.12s; }
+.bh-section:nth-child(4) .bh-card { animation-delay: 0.16s; }
+.bh-section:nth-child(5) .bh-card { animation-delay: 0.20s; }
+.bh-section:nth-child(6) .bh-card { animation-delay: 0.24s; }
+.bh-section { margin-bottom: var(--space-4); }
+.bh-section:last-of-type { margin-bottom: 0; }
+.bh-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+    gap: var(--space-2);
+    flex-wrap: wrap;
+}
+.bh-section-title,
+.section-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    margin: 0 0 20px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    text-transform: none;
+}
+.bh-section-title::before {
+    content: "";
+    width: 3px;
+    height: 16px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--cyan), var(--blue));
+    display: inline-block;
+}
+.bh-section-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    font-family: var(--font-body);
+}
+.bh-panel-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: #fff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    text-transform: none;
+}
+
+/* ============ HEADER ============ */
+.bh-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: 28px;
+    padding: 32px;
+    background: linear-gradient(135deg, var(--glass-strong), var(--glass));
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    backdrop-filter: blur(18px);
+    box-shadow: var(--shadow);
+}
+.bh-brand { display: flex; align-items: center; gap: var(--space-2); }
+.bh-brand-mark {
+    width: 42px; height: 42px; border-radius: var(--radius-icon);
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(34,211,238,0.18), rgba(59,130,246,0.15));
+    border: 1px solid rgba(59,130,246,.35);
+    color: var(--blue);
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+.bh-header h1 {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+.bh-header p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+}
+.bh-header-right { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.bh-mini-stat { text-align: right; }
+.bh-mini-value { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text-light); }
+.bh-metric-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+.bh-live-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(52,211,153,0.12);
+    border: 1px solid rgba(52,211,153,0.28);
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 13px; font-weight: 700; color: var(--green);
+    letter-spacing: 0.04em; font-family: var(--font-mono);
+}
+.bh-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: bh-pulse 2s infinite; }
+@keyframes bh-pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(52,211,153,0.4); }
+    50% { opacity: 0.5; box-shadow: 0 0 0 5px rgba(52,211,153,0); }
+}
+.bh-header-actions { display: flex; align-items: center; gap: var(--space-2); }
+
+/* Buttons */
+.bh-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .25s;
+    height: 40px;
+    min-width: 110px;
+    text-decoration: none;
+    white-space: nowrap;
+    background: var(--glass-strong);
+    color: var(--text-light);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+.bh-btn:hover {
+    background: rgba(255,255,255,.08);
+    border-color: rgba(255,255,255,.18);
+    color: var(--text);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+.bh-btn-primary {
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    color: white;
+    border: none;
+}
+.bh-btn-primary:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(34,211,238,.35);
+    filter: brightness(1.07);
+}
+
+/* ============ HERO ============ */
+.bh-hero {
+    display: grid;
+    grid-template-columns: 260px 1fr 1fr;
+    gap: var(--gap);
+    align-items: stretch;
+}
+.bh-hero > .bh-panel {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+.bh-hero-score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.75rem;
+    border: 1px solid rgba(59,130,246,.3);
+    background: linear-gradient(160deg, rgba(34,211,238,0.10), var(--glass) 68%);
+}
+.bh-gauge-wrap {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    flex-shrink: 0;
+}
+.bh-gauge-wrap canvas { position: absolute; inset: 0; }
+.bh-gauge-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.bh-gauge-number {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+}
+.bh-gauge-label {
+    font-size: 0.58rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+}
+.bh-score-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.bh-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+    color: var(--green);
+    background: rgba(52,211,153,0.12);
+    border: 1px solid rgba(52,211,153,0.25);
+}
+.bh-status-badge i { font-size: 13px; }
+.bh-hero-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    justify-content: space-between;
+}
+.bh-exec-title {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 0;
+}
+.bh-exec-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem 1.25rem;
+}
+.bh-exec-metric-label {
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 0.15rem;
+}
+.bh-exec-metric-value {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+}
+.bh-exec-metric-value.is-accent { color: var(--blue); }
+.bh-exec-reco {
+    padding: 12px 16px;
+    border-radius: var(--radius-btn);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-light);
+    line-height: 1.5;
+}
+.bh-exec-reco strong {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+.bh-hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+.bh-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 108px;
+    height: 30px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-light);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.bh-hero-tag i { color: var(--cyan); font-size: 0.75rem; }
+.bh-hero-confidence {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.bh-conf-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.bh-conf-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+.bh-conf-value {
+    font-family: var(--font-display);
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--purple);
+    line-height: 1;
+}
+.bh-progress,
+.progress {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: #152341;
+    overflow: hidden;
+}
+.bh-progress > span,
+.progress-bar {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transition: var(--transition);
+}
+.bh-conf-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border);
+}
+.bh-conf-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.bh-conf-stat-lbl {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.bh-conf-stat-val {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+}
+.bh-conf-stat-val.up { color: var(--green); }
+
+/* ============ KPI GRID ============ */
+.bh-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--gap);
+}
+.bh-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: linear-gradient(145deg, var(--glass-strong), var(--glass));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    transition: .30s;
+    box-shadow: var(--shadow);
+    min-height: 148px;
+    height: 148px;
+    justify-content: space-between;
+}
+.bh-kpi:hover {
+    transform: translateY(-6px);
+    border-color: rgba(255,255,255,.18);
+}
+.bh-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.bh-kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-icon);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+.bh-kpi-trend {
+    height: 24px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+.bh-kpi-trend.up { color: var(--green); background: rgba(52,211,153,0.12); }
+.bh-kpi-trend.down { color: var(--red); background: rgba(248,113,113,0.12); }
+.bh-kpi-trend.flat { color: var(--text-muted); background: rgba(255,255,255,0.06); }
+.bh-kpi-value {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    margin-top: 4px;
+}
+.bh-kpi-caption {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+}
+.bh-kpi-bar {
+    width: 100%;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: #152341;
+    overflow: hidden;
+    margin-top: 8px;
+}
+.bh-kpi-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    transition: var(--transition);
+}
+
+/* ============ TWO-COLUMN ROWS ============ */
+.bh-split-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: stretch; }
+
+/* ORG HEALTH */
+.bh-health-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.bh-health-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius-btn);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    min-height: 72px;
+    height: 72px;
+}
+.bh-health-card.is-overall {
+    background: linear-gradient(120deg, rgba(34,211,238,0.12), rgba(59,130,246,0.08));
+    border-color: rgba(59,130,246,.3);
+    padding: 12px;
+    min-height: 78px;
+    height: 78px;
+}
+.bh-health-card .bh-gauge-wrap {
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+}
+.bh-health-card.is-overall .bh-gauge-wrap {
+    width: 68px;
+    height: 68px;
+}
+.bh-health-card .bh-gauge-number {
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1;
+}
+.bh-health-card.is-overall .bh-gauge-number {
+    font-size: 1.05rem;
+}
+.bh-health-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.28rem;
+}
+.bh-health-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    line-height: 1.2;
+}
+.bh-health-pct {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--text-light);
+    font-size: 0.82rem;
+    flex-shrink: 0;
+    text-align: right;
+    min-width: 2.75rem;
+}
+.bh-health-card .bh-progress {
+    height: 8px;
+    border-radius: 999px;
+    background: #152341;
+}
+.bh-health-card.is-overall .bh-progress {
+    height: 9px;
+}
+.bh-health-card .bh-progress > span {
+    border-radius: 999px;
+}
+
+/* AI INSIGHTS */
+.bh-insight-header { margin-bottom: var(--space-3); }
+.bh-insight-header-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 4px;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+}
+.bh-insight-header-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin: 0;
+    line-height: 1.4;
+}
+.bh-insight-list { display: flex; flex-direction: column; gap: 8px; }
+.bh-insight-card {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--cyan);
+    border-radius: var(--radius-btn);
+    padding: 16px;
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 108px;
+    height: 108px;
+    transition: var(--transition);
+}
+.bh-insight-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+}
+.bh-insight-card.pri-high { border-left-color: var(--red); }
+.bh-insight-card.pri-medium { border-left-color: var(--amber); }
+.bh-insight-card.pri-low { border-left-color: var(--green); }
+.bh-insight-main {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    flex: 1;
+    min-height: 0;
+}
+.bh-insight-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-icon);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(34,211,238,0.12);
+    color: var(--cyan);
+    font-size: 16px;
+}
+.bh-insight-card.pri-high .bh-insight-icon { background: rgba(248,113,113,0.12); color: var(--red); }
+.bh-insight-card.pri-medium .bh-insight-icon { background: rgba(251,191,36,0.12); color: var(--amber); }
+.bh-insight-card.pri-low .bh-insight-icon { background: rgba(52,211,153,0.12); color: var(--green); }
+.bh-insight-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.bh-insight-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.bh-insight-title {
+    font-weight: 700;
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.25;
+}
+.bh-priority-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 24px;
+    min-width: 72px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.bh-priority-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+.bh-priority-high {
+    background: rgba(248,113,113,0.12);
+    color: var(--red);
+}
+.bh-priority-high::before { background: var(--red); }
+.bh-priority-medium {
+    background: rgba(251,191,36,0.12);
+    color: var(--amber);
+}
+.bh-priority-medium::before { background: var(--amber); }
+.bh-priority-low {
+    background: rgba(52,211,153,0.12);
+    color: var(--green);
+}
+.bh-priority-low::before { background: var(--green); }
+.bh-insight-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-light);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.bh-insight-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: auto;
+    flex-shrink: 0;
+}
+.bh-insight-live {
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+/* RISK CENTER */
+.bh-risk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.bh-risk-tile {
+    border-radius: var(--radius-btn); padding: 16px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    text-align: left;
+}
+.bh-risk-tag {
+    display: inline-block; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    margin-bottom: 8px; padding: 4px 12px; border-radius: var(--radius-pill);
+}
+.bh-risk-value { font-family: var(--font-display); font-size: 36px; font-weight: 800; color: var(--text); line-height: 1; }
+.bh-risk-caption { font-size: 13px; color: var(--text-light); margin-top: 8px; font-weight: 600; }
+.bh-risk-action { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+.bh-risk-note {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; border-radius: var(--radius-btn); background: var(--surface-2); border: 1px solid var(--border);
+}
+
+/* RECOMMENDATIONS */
+.bh-reco-list { display: flex; flex-direction: column; gap: 8px; }
+.bh-reco-item {
+    display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: start;
+    padding: 16px; border-radius: var(--radius-btn);
+    background: var(--surface-2); border: 1px solid var(--border);
+    transition: var(--transition);
+}
+.bh-reco-item:hover { border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.06); transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.bh-reco-bullet {
+    width: 42px; height: 42px; border-radius: var(--radius-icon); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(251,191,36,0.12); color: var(--amber); font-size: 16px;
+}
+.bh-reco-main { min-width: 0; }
+.bh-reco-cat { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 4px; }
+.bh-reco-text { font-size: 14px; font-weight: 400; color: var(--text-light); line-height: 1.5; }
+.bh-reco-pri {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 4px 12px; border-radius: var(--radius-pill); white-space: nowrap;
+}
+
+/* ============ CHARTS ============ */
+.bh-analytics-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: var(--space-3);
+    flex-wrap: wrap;
+}
+.bh-analytics-header-left { min-width: 0; }
+.bh-analytics-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 4px;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+}
+.bh-analytics-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin: 0;
+    line-height: 1.4;
+}
+.bh-chart-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
+.bh-chart-tile,
+.chart-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    background: var(--glass);
+    min-height: 360px;
+    height: 100%;
+    transition: var(--transition);
+}
+.bh-chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    min-height: 28px;
+    gap: 8px;
+}
+.bh-chart-tile h6 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+.bh-chart-badge {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-family: var(--font-mono);
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(34,211,238,0.12);
+    color: var(--cyan);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.bh-chart-canvas-wrap {
+    flex: 1;
+    min-height: 240px;
+    height: 240px;
+    position: relative;
+}
+canvas {
+    max-width: 100%;
+    cursor: pointer;
+}
+.chart-card canvas {
+    cursor: pointer;
+}
+
+/* Tables */
+table {
+    background: transparent;
+    color: var(--text);
+}
+th {
+    background: #16233F;
+    color: var(--cyan);
+}
+td {
+    border-color: rgba(255,255,255,.05);
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1300px) {
+    .bh-hero { grid-template-columns: 1fr 1fr; }
+    .bh-hero-score { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; text-align: left; gap: 16px; }
+    .bh-kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .bh-chart-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+    .bh-split-row { grid-template-columns: 1fr; }
+    .bh-risk-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 780px) {
+    .bh-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .bh-hero { grid-template-columns: 1fr; }
+    .bh-header-actions { width: 100%; }
+    .bh-btn { flex: 1; }
+    .bh-header h1 { font-size: 28px; }
+    .bh-kpi-value { font-size: 28px; }
+}
+@media (max-width: 560px) {
+    .bh-page { padding: 16px; }
+    .bh-header { flex-direction: column; align-items: flex-start; }
+    .bh-kpi-grid { grid-template-columns: 1fr 1fr; }
+    .bh-chart-grid { grid-template-columns: 1fr; }
+}
+
+/* ============ PRINT / PDF ============ */
+@media print {
+    body * { visibility: hidden; }
+    .bh-page, .bh-page * { visibility: visible; }
+    .bh-page {
+        background: #fff !important;
+        padding: 0.4in !important;
+        min-height: auto;
+        color: #000 !important;
+    }
+    .bh-no-print,
+    .bh-header-actions,
+    .bh-live-chip { display: none !important; }
+    .bh-panel,
+    .bh-chart-tile,
+    .bh-insight-card,
+    .bh-kpi {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+        background: #fff !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    .bh-card:hover { transform: none !important; box-shadow: none !important; }
+    .bh-section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 16px;
+    }
+    .bh-chart-tile { min-height: 220px; }
+    .bh-chart-tile canvas { max-height: 180px !important; }
+    .bh-chart-canvas-wrap { min-height: 180px; height: 180px; }
+    a[href]::after { content: ""; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="bh-page">
+<div class="bh-container">
+    <!-- HEADER -->
+    <div class="bh-header">
+        <div class="bh-brand">
+            <div class="bh-brand-mark"><i class="bi bi-hexagon-fill"></i></div>
+            <div>
+                <h1>Business Health Dashboard</h1>
+                <p>ABC Technologies • Executive Command Center</p>
+            </div>
+        </div>
+        <div class="bh-header-right">
+            <div class="bh-mini-stat bh-no-print">
+                <div class="bh-metric-label">Last Updated</div>
+                <div class="bh-mini-value">{{ last_updated|default("Just now") }}</div>
+            </div>
+            <div class="bh-live-chip bh-no-print"><span class="bh-live-dot"></span>LIVE</div>
+            <div class="bh-header-actions bh-no-print">
+                <button onclick="window.location.reload()" class="bh-btn" title="Refresh data">
+                    <i class="bi bi-arrow-clockwise"></i>Refresh
+                </button>
+                <button onclick="window.print()" class="bh-btn" title="Print dashboard">
+                    <i class="bi bi-printer"></i>Print
+                </button>
+                <button onclick="window.print()" class="bh-btn bh-btn-primary" title="Export as PDF">
+                    <i class="bi bi-file-earmark-arrow-down"></i>Export PDF
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- HERO (highest elevation) -->
+    <div class="bh-section bh-hero">
+        <div class="bh-panel bh-panel-elevated bh-hero-score bh-card">
+            <div class="bh-gauge-wrap">
+                <canvas id="healthGauge" width="150" height="150"></canvas>
+                <div class="bh-gauge-center">
+                    <div class="bh-gauge-number">{{ business_health_score|default(85) }}</div>
+                    <div class="bh-gauge-label">Health Score</div>
+                </div>
+            </div>
+            <div>
+                <div class="bh-score-title">Overall Status</div>
+                <span class="bh-status-badge">
+                    <i class="bi bi-check-circle-fill"></i>
+                    {{ business_status|default("Excellent") }}
+                </span>
+            </div>
+        </div>
+        <div class="bh-panel bh-panel-elevated bh-hero-summary bh-card">
+            <div class="bh-exec-title">Executive Summary</div>
+            <div class="bh-exec-metrics">
+                <div>
+                    <div class="bh-exec-metric-label">Business Health</div>
+                    <div class="bh-exec-metric-value is-accent">{{ business_status|default("Excellent") }}</div>
+                </div>
+                <div>
+                    <div class="bh-exec-metric-label">Health Score</div>
+                    <div class="bh-exec-metric-value">{{ business_health_score|default(85) }} / 100</div>
+                </div>
+                <div>
+                    <div class="bh-exec-metric-label">AI Confidence</div>
+                    <div class="bh-exec-metric-value">{{ ai_confidence|default(92) }}%</div>
+                </div>
+                <div>
+                    <div class="bh-exec-metric-label">Overall Risk</div>
+                    <div class="bh-exec-metric-value">{{ overall_risk_level|default("Low") }}</div>
+                </div>
+            </div>
+            <div class="bh-exec-reco">
+                <strong>Recommendation</strong>
+                Project execution requires attention. Attendance remains stable.
+            </div>
+            <div class="bh-hero-tags">
+                <span class="bh-hero-tag"><i class="bi bi-people-fill"></i>{{ total_employees|default(158) }} employees</span>
+                <span class="bh-hero-tag"><i class="bi bi-briefcase-fill"></i>{{ total_projects|default(24) }} projects</span>
+                <span class="bh-hero-tag"><i class="bi bi-calendar-event-fill"></i>{{ total_meetings|default(18) }} meetings</span>
+                <span class="bh-hero-tag"><i class="bi bi-shield-check"></i>{{ overall_risk_level|default("Low") }} risk</span>
+            </div>
+        </div>
+        <div class="bh-panel bh-panel-elevated bh-hero-confidence bh-card">
+            <div class="bh-conf-top">
+                <span class="bh-conf-label">AI Confidence</span>
+                <span class="bh-conf-value">{{ ai_confidence|default(92) }}%</span>
+            </div>
+            <div class="bh-progress"><span style="width:{{ ai_confidence|default(92) }}%;background:linear-gradient(90deg,var(--purple),#A78BFA);"></span></div>
+            <div class="bh-conf-stats">
+                <div class="bh-conf-stat-row">
+                    <span class="bh-conf-stat-lbl">Present Today</span>
+                    <span class="bh-conf-stat-val">{{ present|default(142) }}</span>
+                </div>
+                <div class="bh-conf-stat-row">
+                    <span class="bh-conf-stat-lbl">Trend</span>
+                    <span class="bh-conf-stat-val up"><i class="bi bi-arrow-up-short"></i>{{ attendance_trend|default('+2.4%') }}</span>
+                </div>
+                <div class="bh-conf-stat-row">
+                    <span class="bh-conf-stat-lbl">As Of</span>
+                    <span class="bh-conf-stat-val">{{ latest_attendance|default("Jul 19, 2026") }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- EXECUTIVE KPI GRID -->
+    <div class="bh-section">
+        <div class="bh-kpi-grid">
+            <div class="bh-panel bh-card bh-kpi">
+                <div class="bh-kpi-top">
+                    <div class="bh-kpi-icon" style="background:rgba(59,130,246,0.15);color:var(--blue);"><i class="bi bi-people-fill"></i></div>
+                    <span class="bh-kpi-trend {{ headcount_trend_dir|default('flat') }}"><i class="bi bi-dash"></i>{{ headcount_trend|default('Stable') }}</span>
+                </div>
+                <div>
+                    <div class="bh-kpi-value">{{ total_employees|default(158) }}</div>
+                    <div class="bh-kpi-caption">Employees</div>
+                    <div class="bh-kpi-bar"><span style="width:72%;background:var(--blue);"></span></div>
+                </div>
+            </div>
+            <div class="bh-panel bh-card bh-kpi">
+                <div class="bh-kpi-top">
+                    <div class="bh-kpi-icon" style="background:rgba(52,211,153,0.15);color:var(--green);"><i class="bi bi-check-circle"></i></div>
+                    <span class="bh-kpi-trend up"><i class="bi bi-arrow-up-short"></i>{{ attendance_trend|default('+2.4%') }}</span>
+                </div>
+                <div>
+                    <div class="bh-kpi-value" style="color:var(--green);">{{ attendance_health|default(90) }}%</div>
+                    <div class="bh-kpi-caption">Attendance</div>
+                    <div class="bh-kpi-bar"><span style="width:{{ attendance_health|default(90) }}%;background:var(--green);"></span></div>
+                </div>
+            </div>
+            <div class="bh-panel bh-card bh-kpi">
+                <div class="bh-kpi-top">
+                    <div class="bh-kpi-icon" style="background:rgba(59,130,246,0.15);color:var(--blue);"><i class="bi bi-briefcase"></i></div>
+                    <span class="bh-kpi-trend flat"><i class="bi bi-dash"></i>{{ project_trend|default('On track') }}</span>
+                </div>
+                <div>
+                    <div class="bh-kpi-value">{{ completed_projects|default(9) }}/{{ total_projects|default(24) }}</div>
+                    <div class="bh-kpi-caption">Projects</div>
+                    <div class="bh-kpi-bar"><span style="width:65%;background:var(--blue);"></span></div>
+                </div>
+            </div>
+            <div class="bh-panel bh-card bh-kpi">
+                <div class="bh-kpi-top">
+                    <div class="bh-kpi-icon" style="background:rgba(34,211,238,0.15);color:var(--cyan);"><i class="bi bi-calendar-event"></i></div>
+                    <span class="bh-kpi-trend up"><i class="bi bi-arrow-up-short"></i>{{ meeting_trend|default('+3') }}</span>
+                </div>
+                <div>
+                    <div class="bh-kpi-value">{{ scheduled|default(14) }}/{{ total_meetings|default(18) }}</div>
+                    <div class="bh-kpi-caption">Meetings</div>
+                    <div class="bh-kpi-bar"><span style="width:78%;background:var(--cyan);"></span></div>
+                </div>
+            </div>
+            <div class="bh-panel bh-card bh-kpi">
+                <div class="bh-kpi-top">
+                    <div class="bh-kpi-icon" style="background:rgba(34,211,238,0.15);color:#0D9488;"><i class="bi bi-graph-up-arrow"></i></div>
+                    <span class="bh-kpi-trend up"><i class="bi bi-arrow-up-short"></i>{{ health_trend|default('+0.8%') }}</span>
+                </div>
+                <div>
+                    <div class="bh-kpi-value" style="color:#0D9488;">{{ business_health_score|default(85) }}</div>
+                    <div class="bh-kpi-caption">Productivity</div>
+                    <div class="bh-kpi-bar"><span style="width:{{ business_health_score|default(85) }}%;background:#0D9488;"></span></div>
+                </div>
+            </div>
+            <div class="bh-panel bh-card bh-kpi">
+                <div class="bh-kpi-top">
+                    <div class="bh-kpi-icon" style="background:rgba(139,92,246,0.15);color:var(--purple);"><i class="bi bi-stars"></i></div>
+                    <span class="bh-kpi-trend up"><i class="bi bi-arrow-up-short"></i>{{ confidence_trend|default('+1.1%') }}</span>
+                </div>
+                <div>
+                    <div class="bh-kpi-value" style="color:var(--purple);">{{ ai_confidence|default(92) }}%</div>
+                    <div class="bh-kpi-caption">AI Confidence</div>
+                    <div class="bh-kpi-bar"><span style="width:{{ ai_confidence|default(92) }}%;background:var(--purple);"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- OPERATIONAL INSIGHTS -->
+    <div class="bh-section bh-split-row">
+        <div class="bh-panel bh-card">
+            <div class="bh-section-head"><h2 class="bh-panel-title">Organization Health</h2></div>
+            <div class="bh-health-list">
+                <div class="bh-health-card">
+                    <div class="bh-gauge-wrap">
+                        <canvas id="attHealthGauge" width="62" height="62"></canvas>
+                        <div class="bh-gauge-center"><div class="bh-gauge-number" style="color:var(--green);">{{ attendance_health|default(90) }}</div></div>
+                    </div>
+                    <div class="bh-health-info">
+                        <div class="bh-health-name"><span>Attendance Health</span><span class="bh-health-pct">{{ attendance_health|default(90) }}%</span></div>
+                        <div class="bh-progress"><span style="width:{{ attendance_health|default(90) }}%;background:linear-gradient(90deg,#34D399,#6EE7B7);"></span></div>
+                    </div>
+                </div>
+                <div class="bh-health-card">
+                    <div class="bh-gauge-wrap">
+                        <canvas id="projHealthGauge" width="62" height="62"></canvas>
+                        <div class="bh-gauge-center"><div class="bh-gauge-number" style="color:var(--blue);">{{ project_health|default(78) }}</div></div>
+                    </div>
+                    <div class="bh-health-info">
+                        <div class="bh-health-name"><span>Project Health</span><span class="bh-health-pct">{{ project_health|default(78) }}%</span></div>
+                        <div class="bh-progress"><span style="width:{{ project_health|default(78) }}%;background:linear-gradient(90deg,#3B82F6,#60A5FA);"></span></div>
+                    </div>
+                </div>
+                <div class="bh-health-card">
+                    <div class="bh-gauge-wrap">
+                        <canvas id="meetHealthGauge" width="62" height="62"></canvas>
+                        <div class="bh-gauge-center"><div class="bh-gauge-number" style="color:var(--cyan);">{{ meeting_health|default(85) }}</div></div>
+                    </div>
+                    <div class="bh-health-info">
+                        <div class="bh-health-name"><span>Meeting Health</span><span class="bh-health-pct">{{ meeting_health|default(85) }}%</span></div>
+                        <div class="bh-progress"><span style="width:{{ meeting_health|default(85) }}%;background:linear-gradient(90deg,#22D3EE,#67E8F9);"></span></div>
+                    </div>
+                </div>
+                <div class="bh-health-card is-overall">
+                    <div class="bh-gauge-wrap">
+                        <canvas id="overallHealthGauge" width="68" height="68"></canvas>
+                        <div class="bh-gauge-center"><div class="bh-gauge-number" style="color:var(--text);">{{ business_health_score|default(85) }}</div></div>
+                    </div>
+                    <div class="bh-health-info">
+                        <div class="bh-health-name" style="color:var(--cyan);"><span>Overall Health</span><span class="bh-health-pct">{{ business_health_score|default(85) }}%</span></div>
+                        <div class="bh-progress"><span style="width:{{ business_health_score|default(85) }}%;background:linear-gradient(90deg,var(--cyan),var(--blue));"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bh-panel bh-card">
+            <div class="bh-insight-header">
+                <h2 class="bh-insight-header-title">Executive AI Insights</h2>
+                <p class="bh-insight-header-sub">AI-generated recommendations based on live organizational metrics.</p>
+            </div>
+            <div class="bh-insight-list">
+                {% if insights %}
+                    {% for insight in insights %}
+                    {% set cats = ['Attendance', 'Projects', 'Meetings', 'Operations'] %}
+                    {% set icons = ['bi-shield-check', 'bi-briefcase', 'bi-calendar-event', 'bi-building'] %}
+                    {% set pris = ['low', 'medium', 'high'] %}
+                    {% set p = pris[loop.index0 % 3] %}
+                    {% set cat = cats[loop.index0 % 4] %}
+                    {% set icon = icons[loop.index0 % 4] %}
+                    <div class="bh-insight-card pri-{{ p }}">
+                        <div class="bh-insight-main">
+                            <div class="bh-insight-icon"><i class="bi {{ icon }}"></i></div>
+                            <div class="bh-insight-content">
+                                <div class="bh-insight-head">
+                                    <span class="bh-insight-title">{{ cat }}</span>
+                                    <span class="bh-priority-badge bh-priority-{{ p }}">{{ p }}</span>
+                                </div>
+                                <div class="bh-insight-text">{{ insight }}</div>
+                            </div>
+                        </div>
+                        <div class="bh-insight-footer">
+                            <span class="bh-insight-live">Live analysis</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="bh-insight-card pri-low">
+                        <div class="bh-insight-main">
+                            <div class="bh-insight-icon"><i class="bi bi-shield-check"></i></div>
+                            <div class="bh-insight-content">
+                                <div class="bh-insight-head">
+                                    <span class="bh-insight-title">Attendance</span>
+                                    <span class="bh-priority-badge bh-priority-low">low</span>
+                                </div>
+                                <div class="bh-insight-text">Attendance remains stable with only minor issues.</div>
+                            </div>
+                        </div>
+                        <div class="bh-insight-footer">
+                            <span class="bh-insight-live">Live analysis</span>
+                        </div>
+                    </div>
+                    <div class="bh-insight-card pri-medium">
+                        <div class="bh-insight-main">
+                            <div class="bh-insight-icon"><i class="bi bi-briefcase"></i></div>
+                            <div class="bh-insight-content">
+                                <div class="bh-insight-head">
+                                    <span class="bh-insight-title">Projects</span>
+                                    <span class="bh-priority-badge bh-priority-medium">medium</span>
+                                </div>
+                                <div class="bh-insight-text">12 projects in progress, two nearing delivery milestones.</div>
+                            </div>
+                        </div>
+                        <div class="bh-insight-footer">
+                            <span class="bh-insight-live">Live analysis</span>
+                        </div>
+                    </div>
+                    <div class="bh-insight-card pri-low">
+                        <div class="bh-insight-main">
+                            <div class="bh-insight-icon"><i class="bi bi-calendar-event"></i></div>
+                            <div class="bh-insight-content">
+                                <div class="bh-insight-head">
+                                    <span class="bh-insight-title">Meetings</span>
+                                    <span class="bh-priority-badge bh-priority-low">low</span>
+                                </div>
+                                <div class="bh-insight-text">Meeting load is healthy; cancellation rate stays below threshold.</div>
+                            </div>
+                        </div>
+                        <div class="bh-insight-footer">
+                            <span class="bh-insight-live">Live analysis</span>
+                        </div>
+                    </div>
+                    <div class="bh-insight-card pri-medium">
+                        <div class="bh-insight-main">
+                            <div class="bh-insight-icon"><i class="bi bi-building"></i></div>
+                            <div class="bh-insight-content">
+                                <div class="bh-insight-head">
+                                    <span class="bh-insight-title">Operations</span>
+                                    <span class="bh-priority-badge bh-priority-medium">medium</span>
+                                </div>
+                                <div class="bh-insight-text">Overall health is stable; focus capacity on priority deliverables.</div>
+                            </div>
+                        </div>
+                        <div class="bh-insight-footer">
+                            <span class="bh-insight-live">Live analysis</span>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <!-- DECISION AREA -->
+    <div class="bh-section bh-split-row">
+        <div class="bh-panel bh-card">
+            <div class="bh-section-head"><h2 class="bh-panel-title">Risk Center</h2></div>
+            <div class="bh-risk-grid">
+                <div class="bh-risk-tile">
+                    <span class="bh-risk-tag" style="color:var(--red);background:rgba(248,113,113,0.12);">High</span>
+                    <div class="bh-risk-value">{{ risk_high|default(7) }}</div>
+                    <div class="bh-risk-caption">Employees</div>
+                    <div class="bh-risk-action">Needs immediate action</div>
+                </div>
+                <div class="bh-risk-tile">
+                    <span class="bh-risk-tag" style="color:var(--amber);background:rgba(251,191,36,0.12);">Medium</span>
+                    <div class="bh-risk-value">{{ risk_medium|default(5) }}</div>
+                    <div class="bh-risk-caption">Meetings</div>
+                    <div class="bh-risk-action">Monitor closely</div>
+                </div>
+                <div class="bh-risk-tile">
+                    <span class="bh-risk-tag" style="color:var(--green);background:rgba(52,211,153,0.12);">Low</span>
+                    <div class="bh-risk-value">{{ risk_low|default(12) }}</div>
+                    <div class="bh-risk-caption">Projects</div>
+                    <div class="bh-risk-action">Healthy status</div>
+                </div>
+            </div>
+            <div class="bh-risk-note">
+                <div>
+                    <div style="font-size:0.68rem;color:var(--text-muted);">Project Delay Risk</div>
+                    <div style="font-weight:600;color:var(--text);font-size:0.82rem;">{{ in_progress|default(12) }} projects in progress &middot; monitor</div>
+                </div>
+                <i class="bi bi-graph-up-arrow" style="color:var(--blue);font-size:1.1rem;"></i>
+            </div>
+        </div>
+        <div class="bh-panel bh-card">
+            <div class="bh-section-head"><h2 class="bh-panel-title">Smart Recommendations</h2></div>
+            <div class="bh-reco-list">
+                {% if recommendations %}
+                    {% for rec in recommendations %}
+                    {% set cats = ['Attendance', 'Projects', 'Meetings', 'Operations'] %}
+                    {% set pris = ['High', 'Medium', 'Low'] %}
+                    {% set pcolors = ['var(--red)', 'var(--amber)', 'var(--green)'] %}
+                    {% set pbgs = ['rgba(248,113,113,0.12)', 'rgba(251,191,36,0.12)', 'rgba(52,211,153,0.12)'] %}
+                    <div class="bh-reco-item">
+                        <div class="bh-reco-bullet"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div class="bh-reco-main">
+                            <div class="bh-reco-cat">{{ cats[loop.index0 % 4] }}</div>
+                            <div class="bh-reco-text">{{ rec }}</div>
+                        </div>
+                        <span class="bh-reco-pri" style="background:{{ pbgs[loop.index0 % 3] }};color:{{ pcolors[loop.index0 % 3] }};">{{ pris[loop.index0 % 3] }}</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="bh-reco-item">
+                        <div class="bh-reco-bullet"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div class="bh-reco-main">
+                            <div class="bh-reco-cat">Attendance</div>
+                            <div class="bh-reco-text">Schedule a leadership sync on Q3 priorities to maintain momentum.</div>
+                        </div>
+                        <span class="bh-reco-pri" style="background:rgba(248,113,113,0.12);color:var(--red);">High</span>
+                    </div>
+                    <div class="bh-reco-item">
+                        <div class="bh-reco-bullet"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div class="bh-reco-main">
+                            <div class="bh-reco-cat">Projects</div>
+                            <div class="bh-reco-text">Prioritize resource allocation for projects nearing delivery milestones.</div>
+                        </div>
+                        <span class="bh-reco-pri" style="background:rgba(251,191,36,0.12);color:var(--amber);">Medium</span>
+                    </div>
+                    <div class="bh-reco-item">
+                        <div class="bh-reco-bullet"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div class="bh-reco-main">
+                            <div class="bh-reco-cat">Operations</div>
+                            <div class="bh-reco-text">Review the cancelled meetings pattern and optimize recurring series.</div>
+                        </div>
+                        <span class="bh-reco-pri" style="background:rgba(52,211,153,0.12);color:var(--green);">Low</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <!-- BUSINESS ANALYTICS -->
+    <div class="bh-section">
+        <div class="bh-analytics-header">
+            <div class="bh-analytics-header-left">
+                <h2 class="bh-analytics-title">Business Analytics</h2>
+                <p class="bh-analytics-sub">Live business intelligence generated from organizational data.</p>
+            </div>
+            <span class="bh-section-sub">Live breakdowns</span>
+        </div>
+        <div class="bh-chart-grid">
+            <div class="bh-chart-tile bh-card chart-card">
+                <div class="bh-chart-head">
+                    <h6>Attendance Distribution</h6>
+                    <span class="bh-chart-badge">{{ latest_attendance|default("Today") }}</span>
+                </div>
+                <div class="bh-chart-canvas-wrap"><canvas id="attendanceChart"></canvas></div>
+            </div>
+            <div class="bh-chart-tile bh-card chart-card">
+                <div class="bh-chart-head">
+                    <h6>Project Status</h6>
+                    <span class="bh-chart-badge">{{ total_projects|default(24) }} Total</span>
+                </div>
+                <div class="bh-chart-canvas-wrap"><canvas id="projectChart"></canvas></div>
+            </div>
+            <div class="bh-chart-tile bh-card chart-card">
+                <div class="bh-chart-head">
+                    <h6>Meeting Analytics</h6>
+                    <span class="bh-chart-badge">{{ total_meetings|default(18) }} Total</span>
+                </div>
+                <div class="bh-chart-canvas-wrap"><canvas id="meetingChart"></canvas></div>
+            </div>
+            <div class="bh-chart-tile bh-card chart-card">
+                <div class="bh-chart-head">
+                    <h6>Enterprise Health Index</h6>
+                    <span class="bh-chart-badge">{{ business_health_score|default(85) }}% Avg</span>
+                </div>
+                <div class="bh-chart-canvas-wrap"><canvas id="healthCompareChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<script>
+
+    function createGauge(id, value, color) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        new Chart(el, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [value, Math.max(0, 100 - value)],
+                    backgroundColor: [color, 'rgba(255,255,255,0.06)'],
+                    borderWidth: 0,
+                    cutout: '78%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                rotation: -90,
+                circumference: 360,
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                animation: { animateRotate: true, duration: 900 }
+            }
+        });
+    }
+    const healthScore = {{ business_health_score|default(85) }};
+    const attHealth = {{ attendance_health|default(90) }};
+    const projHealth = {{ project_health|default(78) }};
+    const meetHealth = {{ meeting_health|default(85) }};
+    createGauge('healthGauge', healthScore, '#22D3EE');
+    createGauge('attHealthGauge', attHealth, '#34D399');
+    createGauge('projHealthGauge', projHealth, '#3B82F6');
+    createGauge('meetHealthGauge', meetHealth, '#22D3EE');
+    createGauge('overallHealthGauge', healthScore, '#8B5CF6');
+    const gridColor = 'rgba(255,255,255,0.06)';
+    const axisLabelColor = '#9FB0CC';
+
+    /* 1. Attendance Doughnut Chart */
+  const attendanceChart = new Chart(
+    document.getElementById("attendanceChart"),
+    {
+        type: "doughnut",
+        data: {
+            labels: ["Present", "Late", "Leave", "Absent"],
+            datasets: [{
+                data: [86, 15, 10, 5],
+                backgroundColor: [
+                    "#34D399",
+                    "#FBBF24",
+                    "#3B82F6",
+                    "#F87171"
+                ],
+                hoverOffset: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                },
+                tooltip: {
+                    enabled: true
+                }
+            }
+        }
+    }
+);
+    /* 2. Project Bar Chart */
+    new Chart(document.getElementById('projectChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Completed', 'In Progress', 'Planning'],
+            datasets: [{
+                data: [{{ completed_projects|default(9) }}, {{ in_progress|default(12) }}, {{ planning|default(3) }}],
+                backgroundColor: ['#34D399', '#3B82F6', '#FBBF24'],
+                hoverBackgroundColor: ['#4ADE80', '#60A5FA', '#FCD34D'],
+                hoverBorderColor: '#ffffff',
+                hoverBorderWidth: 2,
+                borderRadius: 10,
+                borderSkipped: false,
+                barPercentage: 0.72,
+                categoryPercentage: 0.7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 850 },
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: { legend: { display: false } },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { font: { size: 12, weight: '600' }, color: axisLabelColor, padding: 4 }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: gridColor, drawBorder: false, lineWidth: 1 },
+                    border: { display: false },
+                    ticks: { font: { size: 11 }, color: axisLabelColor, padding: 8 }
+                }
+            }
+        }
+    });
+
+    /* 3. Meeting Bar Chart */
+    new Chart(document.getElementById('meetingChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Completed', 'Scheduled', 'Cancelled'],
+            datasets: [{
+                data: [{{ completed_meetings|default(7) }}, {{ scheduled|default(14) }}, {{ cancelled|default(2) }}],
+                backgroundColor: ['#34D399', '#3B82F6', '#F87171'],
+                hoverBackgroundColor: ['#4ADE80', '#60A5FA', '#F87171'],
+                hoverBorderColor: '#ffffff',
+                hoverBorderWidth: 2,
+                borderRadius: 10,
+                borderSkipped: false,
+                barPercentage: 0.72,
+                categoryPercentage: 0.7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 850 },
+            interaction: {
+                mode: 'index',
+                intersect: false
+            },
+            plugins: { legend: { display: false } },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { font: { size: 12, weight: '600' }, color: axisLabelColor, padding: 4 }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: { color: gridColor, drawBorder: false, lineWidth: 1 },
+                    border: { display: false },
+                    ticks: { font: { size: 11 }, color: axisLabelColor, padding: 8 }
+                }
+            }
+        }
+    });
+
+    /* 4. Radar Chart */
+    new Chart(document.getElementById('healthCompareChart'), {
+        type: 'radar',
+        data: {
+            labels: ['Attendance', 'Projects', 'Meetings', 'Overall'],
+            datasets: [{
+                label: 'Health %',
+                data: [attHealth, projHealth, meetHealth, healthScore],
+                backgroundColor: 'rgba(34,211,238,0.14)',
+                borderColor: '#22D3EE',
+                pointBackgroundColor: '#22D3EE',
+                pointBorderColor: '#060B16',
+                pointBorderWidth: 2.5,
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                pointHoverBackgroundColor: '#fff',
+                pointHoverBorderColor: '#22D3EE',
+                pointHoverBorderWidth: 3,
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 900 },
+            plugins: { legend: { display: false } },
+            scales: {
+                r: {
+                    min: 0, max: 100,
+                    grid: { color: 'rgba(255,255,255,0.06)', lineWidth: 1 },
+                    angleLines: { color: 'rgba(255,255,255,0.06)', lineWidth: 1 },
+                    pointLabels: {
+                        font: { size: 12, weight: '600' },
+                        color: axisLabelColor,
+                        padding: 8
+                    },
+                    ticks: { display: false }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

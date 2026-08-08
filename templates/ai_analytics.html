@@ -1,0 +1,218 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="aura-ai-analytics">
+  <div class="aura-page-header">
+    <div class="aura-page-title">
+      <span class="aura-page-icon">
+        <i class="bi bi-cpu-fill"></i>
+      </span>
+      <div>
+        <h2>AI Analytics</h2>
+        <span class="badge bg-info-subtle text-info mt-2">
+          🤖 4 Intelligence Modules
+        </span>
+        <p class="aura-page-subtitle">AI-powered predictions and insights across your organization</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="aura-ai-grid">
+
+    <!-- Employee AI -->
+    <div class="aura-glass-card aura-ai-card">
+      <div class="aura-ai-card-icon aura-ai-icon-cyan">
+        <i class="bi bi-people-fill"></i>
+      </div>
+      <div class="aura-ai-card-body">
+        <h3>Employee AI</h3>
+        <p>Predict employee performance, resignation risk and workforce analytics.</p>
+        <a href="/employee-ai" class="btn aura-btn-accent">
+          <span>Open</span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Project Risk AI -->
+    <div class="aura-glass-card aura-ai-card">
+      <div class="aura-ai-card-icon aura-ai-icon-amber">
+        <i class="bi bi-kanban-fill"></i>
+      </div>
+      <div class="aura-ai-card-body">
+        <h3>Project Risk AI</h3>
+        <p>Predict delayed projects and identify high-risk projects.</p>
+        <a href="/project-ai" class="btn aura-btn-accent">
+          <span>Open</span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Attendance AI -->
+    <div class="aura-glass-card aura-ai-card">
+      <div class="aura-ai-card-icon aura-ai-icon-green">
+        <i class="bi bi-calendar-check-fill"></i>
+      </div>
+      <div class="aura-ai-card-body">
+        <h3>Attendance AI</h3>
+        <p>Analyze attendance trends and absentee prediction.</p>
+        <a href="/attendance-ai" class="btn aura-btn-accent">
+          <span>Open</span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Smart Report AI -->
+    <div class="aura-glass-card aura-ai-card">
+      <div class="aura-ai-card-icon aura-ai-icon-violet">
+        <i class="bi bi-bar-chart-fill"></i>
+      </div>
+      <div class="aura-ai-card-body">
+        <h3>Smart Report AI</h3>
+        <p>Generate AI-powered business insights automatically.</p>
+        <a href="/smart-report-ai" class="btn aura-btn-accent">
+          <span>Open</span>
+          <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+<style>
+  .aura-ai-analytics {
+    --navy-bg: #0b1220;
+    --navy-panel: rgba(20, 30, 50, 0.55);
+    --navy-panel-solid: #121c30;
+    --cyan: #22d3ee;
+    --cyan-soft: rgba(34, 211, 238, 0.12);
+    --text-main: #e7edf5;
+    --text-muted: #8fa0b8;
+    --border-glass: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+  }
+  .aura-page-header { margin-bottom: 1.5rem; }
+  .aura-page-title { display: flex; align-items: center; gap: 14px; }
+  .aura-page-icon {
+    width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--cyan-soft), rgba(34,211,238,0.02));
+    border: 1px solid var(--border-glass);
+    color: var(--cyan);
+    font-size: 1.3rem;
+    box-shadow: 0 0 25px rgba(34,211,238,.25);
+  }
+  .aura-page-title h2 { margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+  .aura-page-subtitle { margin: 2px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+
+  .aura-glass-card {
+    background: var(--navy-panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: 18px;
+    box-shadow:
+      0 10px 30px rgba(0,0,0,.35),
+      0 0 0 1px rgba(255,255,255,.05),
+      inset 0 1px 0 rgba(255,255,255,.04);
+  }
+
+  .aura-ai-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  .aura-ai-card {
+    padding: 1.75rem;
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    transition: all .25s ease;
+  }
+  .aura-ai-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(34,211,238,.25);
+    box-shadow:
+      0 16px 40px rgba(0,0,0,.4),
+      0 0 0 1px rgba(34,211,238,.10),
+      inset 0 1px 0 rgba(255,255,255,.04);
+  }
+
+  .aura-ai-card-icon {
+    width: 56px; height: 56px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    border: 1px solid var(--border-glass);
+  }
+  .aura-ai-icon-cyan {
+    background: linear-gradient(135deg, rgba(34,211,238,.16), rgba(34,211,238,.02));
+    color: var(--cyan);
+    box-shadow: 0 0 20px rgba(34,211,238,.20);
+  }
+  .aura-ai-icon-amber {
+    background: linear-gradient(135deg, rgba(251,191,36,.16), rgba(251,191,36,.02));
+    color: #fbbf24;
+    box-shadow: 0 0 20px rgba(251,191,36,.18);
+  }
+  .aura-ai-icon-green {
+    background: linear-gradient(135deg, rgba(74,222,128,.16), rgba(74,222,128,.02));
+    color: #4ade80;
+    box-shadow: 0 0 20px rgba(74,222,128,.18);
+  }
+  .aura-ai-icon-violet {
+    background: linear-gradient(135deg, rgba(167,139,250,.18), rgba(167,139,250,.02));
+    color: #a78bfa;
+    box-shadow: 0 0 20px rgba(167,139,250,.18);
+  }
+
+  .aura-ai-card-body { flex: 1; min-width: 0; }
+  .aura-ai-card-body h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: -0.01em;
+  }
+  .aura-ai-card-body p {
+    margin: 0 0 1.25rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .btn {
+    border-radius: 12px !important;
+    transition: .25s;
+    font-weight: 600;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .aura-btn-accent {
+    background: linear-gradient(135deg, var(--cyan), #0891b2);
+    border: none;
+    color: #052027;
+    font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 18px;
+    box-shadow: 0 4px 16px var(--cyan-soft);
+  }
+  .aura-btn-accent:hover {
+    color: #052027;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(34,211,238,0.3);
+  }
+
+  @media (max-width: 768px) {
+    .aura-ai-grid { grid-template-columns: 1fr; }
+    .aura-ai-card { flex-direction: column; }
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit Meeting | AURA{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-10">
+
+            <div class="card shadow-lg border-0">
+
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Edit Meeting
+                    </h3>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">Company</label>
+
+                                <select name="company_id" class="form-select" required>
+
+                                    {% for company in companies %}
+
+                                    <option value="{{ company.company_id }}"
+                                    {% if company.company_id == meeting.company_id %}selected{% endif %}>
+
+                                        {{ company.company_name }}
+
+                                    </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">Department</label>
+
+                                <select name="department_id" class="form-select" required>
+
+                                    {% for department in departments %}
+
+                                    <option value="{{ department.department_id }}"
+                                    {% if department.department_id == meeting.department_id %}selected{% endif %}>
+
+                                        {{ department.department_name }}
+
+                                    </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Meeting Title</label>
+
+                            <input
+                                type="text"
+                                name="meeting_title"
+                                class="form-control"
+                                value="{{ meeting.meeting_title }}"
+                                required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Organizer</label>
+
+                            <input
+                                type="text"
+                                name="organizer"
+                                class="form-control"
+                                value="{{ meeting.organizer }}"
+                                required>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">Meeting Date</label>
+
+                                <input
+                                    type="date"
+                                    name="meeting_date"
+                                    class="form-control"
+                                    value="{{ meeting.meeting_date }}"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">Meeting Time</label>
+
+                                <input
+                                    type="time"
+                                    name="meeting_time"
+                                    class="form-control"
+                                    value="{{ meeting.meeting_time }}"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Participants</label>
+
+                            <textarea
+                                name="participants"
+                                rows="3"
+                                class="form-control"
+                                required>{{ meeting.participants }}</textarea>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Agenda</label>
+
+                            <textarea
+                                name="agenda"
+                                rows="4"
+                                class="form-control"
+                                required>{{ meeting.agenda }}</textarea>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label">Status</label>
+
+                            <select name="status" class="form-select">
+
+                                <option value="Upcoming"
+                                {% if meeting.status=="Upcoming" %}selected{% endif %}>
+                                    Upcoming
+                                </option>
+
+                                <option value="Ongoing"
+                                {% if meeting.status=="Ongoing" %}selected{% endif %}>
+                                    Ongoing
+                                </option>
+
+                                <option value="Completed"
+                                {% if meeting.status=="Completed" %}selected{% endif %}>
+                                    Completed
+                                </option>
+
+                                <option value="Cancelled"
+                                {% if meeting.status=="Cancelled" %}selected{% endif %}>
+                                    Cancelled
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+
+                            <a href="{{ url_for('meetings.meeting_list') }}"
+                               class="btn btn-secondary">
+
+                                Back
+
+                            </a>
+
+                            <button
+                                type="submit"
+                                class="btn btn-warning">
+
+                                <i class="fas fa-save me-2"></i>
+
+                                Update Meeting
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

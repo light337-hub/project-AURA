@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="card shadow-lg border-0"
+         style="background:#121C30;border-radius:18px;">
+
+        <div class="card-header border-0 py-4"
+             style="background:linear-gradient(90deg,#0f172a,#1e293b);">
+
+            <h2 class="text-white mb-1">
+                <i class="fas fa-eye text-info"></i>
+                Attendance Details
+            </h2>
+
+            <small class="text-secondary">
+                View employee attendance record
+            </small>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <label class="text-secondary">
+                        Employee
+                    </label>
+
+                    <h5 class="text-white">
+                        {{ attendance.employee_name }}
+                    </h5>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="text-secondary">
+                        Department
+                    </label>
+
+                    <h5 class="text-info">
+                        {{ attendance.department_name }}
+                    </h5>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="text-secondary">
+                        Attendance Date
+                    </label>
+
+                    <h5 class="text-white">
+                        {{ attendance.attendance_date }}
+                    </h5>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="text-secondary">
+                        Status
+                    </label>
+
+                    <h5>
+
+                        {% if attendance.status=="Present" %}
+                        <span class="badge bg-success">
+                            Present
+                        </span>
+
+                        {% elif attendance.status=="Late" %}
+                        <span class="badge bg-info">
+                            Late
+                        </span>
+
+                        {% elif attendance.status=="Leave" %}
+                        <span class="badge bg-warning text-dark">
+                            Leave
+                        </span>
+
+                        {% else %}
+                        <span class="badge bg-danger">
+                            Absent
+                        </span>
+
+                        {% endif %}
+
+                    </h5>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="text-secondary">
+                        Check In
+                    </label>
+
+                    <h5 class="text-white">
+                        {{ attendance.check_in }}
+                    </h5>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label class="text-secondary">
+                        Check Out
+                    </label>
+
+                    <h5 class="text-white">
+                        {{ attendance.check_out }}
+                    </h5>
+
+                </div>
+
+            </div>
+
+            <hr class="border-secondary my-4">
+
+            <a href="/attendance"
+               class="btn btn-secondary">
+
+                <i class="fas fa-arrow-left"></i>
+                Back
+
+            </a>
+
+            {% if session.role=="Manager" %}
+
+            <a href="/attendance/edit/{{ attendance.attendance_id }}"
+               class="btn btn-warning">
+
+                <i class="fas fa-edit"></i>
+                Edit
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

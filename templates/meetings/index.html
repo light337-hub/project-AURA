@@ -1,0 +1,577 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="aura-meetings">
+  <div class="aura-page-header">
+    <div class="aura-page-title">
+      <span class="aura-page-icon">
+        <i class="bi bi-calendar-event-fill"></i>
+      </span>
+      <div>
+        <h2>Meeting Management</h2>
+        <span class="badge bg-info-subtle text-info mt-2">
+          📅 {{ total_meetings }} Meetings
+        </span>
+        <p class="aura-page-subtitle">Schedule, track and manage organizational meetings</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="aura-summary-row">
+    <div class="aura-summary-card aura-summary-cyan">
+      <div class="aura-summary-icon"><i class="bi bi-calendar3"></i></div>
+      <div class="aura-summary-info">
+        <span class="aura-summary-label">Total Meetings</span>
+        <span class="aura-summary-value">{{ total_meetings }}</span>
+      </div>
+    </div>
+    <div class="aura-summary-card aura-summary-blue">
+      <div class="aura-summary-icon"><i class="bi bi-hourglass-split"></i></div>
+      <div class="aura-summary-info">
+        <span class="aura-summary-label">Upcoming</span>
+        <span class="aura-summary-value">{{ upcoming_meetings }}</span>
+      </div>
+    </div>
+    <div class="aura-summary-card aura-summary-green">
+      <div class="aura-summary-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="aura-summary-info">
+        <span class="aura-summary-label">Completed</span>
+        <span class="aura-summary-value">{{ completed_meetings }}</span>
+      </div>
+    </div>
+    <div class="aura-summary-card aura-summary-red">
+      <div class="aura-summary-icon"><i class="bi bi-x-circle-fill"></i></div>
+      <div class="aura-summary-info">
+        <span class="aura-summary-label">Cancelled</span>
+        <span class="aura-summary-value">{{ cancelled_meetings }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="aura-glass-card aura-toolbar">
+    <form method="GET" action="/meetings" class="aura-search-form">
+
+<div class="aura-search-group">
+
+    <span class="aura-search-icon">
+        <i class="bi bi-search"></i>
+    </span>
+
+    <input
+        type="text"
+        name="search"
+        class="form-control aura-search-input"
+        placeholder="Search Meeting..."
+        value="{{ search }}">
+
+    <select
+        name="status"
+        class="form-select aura-search-input">
+
+        <option value="">All Status</option>
+
+        <option value="Upcoming"
+            {% if status=="Upcoming" %}selected{% endif %}>
+            Upcoming
+        </option>
+
+        <option value="Ongoing"
+            {% if status=="Ongoing" %}selected{% endif %}>
+            Ongoing
+        </option>
+
+        <option value="Completed"
+            {% if status=="Completed" %}selected{% endif %}>
+            Completed
+        </option>
+
+        <option value="Cancelled"
+            {% if status=="Cancelled" %}selected{% endif %}>
+            Cancelled
+        </option>
+
+    </select>
+
+    <button class="btn aura-btn-primary">
+        <i class="bi bi-search"></i>
+        Search
+    </button>
+
+    <a href="/meetings" class="btn aura-btn-ghost">
+        Clear
+    </a>
+
+</div>
+
+</form>
+    {% if session.role == "Manager" %}
+<a href="/add-meeting" class="btn aura-btn-accent aura-add-btn">
+    <i class="bi bi-plus-lg"></i>
+    <span>Add Meeting</span>
+</a>
+{% endif %}
+      <i class="bi bi-plus-lg"></i>
+      <span>Add Meeting</span>
+    </a>
+  </div>
+
+  <div class="aura-glass-card aura-table-card">
+    {% if meetings %}
+    <div class="table-responsive">
+      <table class="table aura-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Meeting</th>
+            <th>Organizer</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for meeting in meetings %}
+        <tr>
+          <td class="aura-id-cell">#{{ ((page - 1) * 25) + loop.index }}</td>
+          <td>
+            <div class="aura-employee-cell">
+              <span class="aura-avatar">{{ meeting.meeting_title[0] | upper }}</span>
+              <span class="aura-employee-name">{{ meeting.meeting_title }}</span>
+            </div>
+          </td>
+          <td><span class="aura-designation">{{ meeting.organizer }}</span></td>
+          <td class="aura-muted-cell">
+            <i class="bi bi-calendar3 me-1"></i>{{ meeting.meeting_date }}
+          </td>
+          <td class="aura-muted-cell">
+            <i class="bi bi-clock me-1"></i>{{ meeting.meeting_time }}
+          </td>
+          <td>
+            {% if meeting.status == "Upcoming" %}
+              <span class="aura-badge aura-badge-info">
+                <span class="aura-badge-dot"></span>Upcoming
+              </span>
+            {% elif meeting.status == "Completed" %}
+              <span class="aura-badge aura-badge-success">
+                <span class="aura-badge-dot"></span>Completed
+              </span>
+            {% elif meeting.status == "Cancelled" %}
+              <span class="aura-badge aura-badge-danger">
+                <span class="aura-badge-dot"></span>Cancelled
+              </span>
+            {% elif meeting.status == "Ongoing" %}
+              <span class="aura-badge aura-badge-warning">
+                <span class="aura-badge-dot"></span>Ongoing
+              </span>
+            {% else %}
+              <span class="aura-badge aura-badge-neutral">
+                <span class="aura-badge-dot"></span>{{ meeting.status }}
+              </span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+          
+
+    {% if session.role == "Manager" %}
+
+    <div class="aura-action-group">
+
+        <a href="/meeting/{{ meeting.meeting_id }}"
+           class="btn aura-btn-icon aura-btn-view"
+           title="View">
+            <i class="fas fa-eye"></i>
+        </a>
+
+        <a href="/edit-meeting/{{ meeting.meeting_id }}"
+           class="btn aura-btn-icon aura-btn-edit"
+           title="Edit">
+            <i class="fas fa-pen"></i>
+        </a>
+
+        <a href="/delete-meeting/{{ meeting.meeting_id }}"
+           class="btn aura-btn-icon aura-btn-delete"
+           title="Delete"
+           onclick="return confirm('Delete this meeting?')">
+            <i class="fas fa-trash-alt"></i>
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="aura-action-group">
+
+        <a href="/meeting/{{ meeting.meeting_id }}"
+           class="btn aura-btn-icon aura-btn-view"
+           title="View">
+            <i class="fas fa-eye"></i>
+        </a>
+
+        <span class="aura-badge aura-badge-neutral">
+            Read Only
+        </span>
+
+    </div>
+
+    {% endif %}
+
+</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="aura-empty-state">
+      <div class="aura-empty-icon">
+        <i class="bi bi-calendar-x"></i>
+      </div>
+      <h4>No meetings found</h4>
+      <p>Try adjusting your search or schedule a new meeting to get started.</p>
+      {% if session.role == "Manager" %}
+<a href="/add-meeting" class="btn aura-btn-accent">
+    Add Meeting
+</a>
+{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if meetings %}
+  <nav class="mt-4">
+    <ul class="pagination aura-pagination justify-content-center">
+    {% if page > 1 %}
+    <li class="page-item">
+      <a class="page-link" href="/meetings?page={{ p }}&search={{ search }}&status={{ status }}">
+        <i class="bi bi-arrow-left"></i> Previous
+      </a>
+    </li>
+    {% endif %}
+    {% for p in range(1, total_pages + 1) %}
+    <li class="page-item {% if p == page %}active{% endif %}">
+      <a class="page-link"href="/meetings?page={{ page-1 }}&search={{ search }}&status={{ status }}">
+        {{ p }}
+      </a>
+    </li>
+    {% endfor %}
+    {% if page < total_pages %}
+    <li class="page-item">
+      <a class="page-link" href="/meetings?page={{ page+1 }}&search={{ search }}&status={{ status }}">
+        Next <i class="bi bi-arrow-right"></i>
+      </a>
+    </li>
+    {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+<style>
+  .aura-meetings {
+    --navy-bg: #0b1220;
+    --navy-panel: rgba(20, 30, 50, 0.55);
+    --navy-panel-solid: #121c30;
+    --cyan: #22d3ee;
+    --cyan-soft: rgba(34, 211, 238, 0.12);
+    --text-main: #e7edf5;
+    --text-muted: #8fa0b8;
+    --border-glass: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+  }
+  .aura-page-header { margin-bottom: 1.5rem; }
+  .aura-page-title { display: flex; align-items: center; gap: 14px; }
+  .aura-page-icon {
+    width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--cyan-soft), rgba(34,211,238,0.02));
+    border: 1px solid var(--border-glass);
+    color: var(--cyan);
+    font-size: 1.3rem;
+    box-shadow: 0 0 25px rgba(34,211,238,.25);
+  }
+  .aura-page-title h2 { margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+  .aura-page-subtitle { margin: 2px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+
+  /* Summary cards */
+  .aura-summary-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .aura-summary-card {
+    background: var(--navy-panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: 16px;
+    padding: 0.9rem 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.25);
+  }
+  .aura-summary-icon {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .aura-summary-info { display: flex; flex-direction: column; line-height: 1.2; }
+  .aura-summary-label { font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .aura-summary-value { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+  .aura-summary-cyan .aura-summary-icon { background: rgba(34, 211, 238, 0.12); color: var(--cyan); }
+  .aura-summary-blue .aura-summary-icon { background: rgba(96, 165, 250, 0.14); color: #60a5fa; }
+  .aura-summary-green .aura-summary-icon { background: rgba(34, 197, 94, 0.12); color: #4ade80; }
+  .aura-summary-red .aura-summary-icon { background: rgba(248, 113, 113, 0.12); color: #f87171; }
+
+  .aura-glass-card {
+    background: var(--navy-panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-glass);
+    border-radius: 18px;
+    box-shadow:
+      0 10px 30px rgba(0,0,0,.35),
+      0 0 0 1px rgba(255,255,255,.05),
+      inset 0 1px 0 rgba(255,255,255,.04);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .aura-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .aura-search-form { flex: 1; min-width: 280px; }
+  .aura-search-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+  }
+  .aura-search-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--text-muted);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .aura-search-input {
+    background: rgba(255,255,255,0.04) !important;
+    border: 1px solid var(--border-glass) !important;
+    color: var(--text-main) !important;
+    padding-left: 38px !important;
+    border-radius: 10px !important;
+    height: 50px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .aura-search-input:focus {
+    border-color: var(--cyan) !important;
+    box-shadow: 0 0 0 3px var(--cyan-soft) !important;
+  }
+  .aura-search-input::placeholder { color: var(--text-muted); }
+  .btn {
+    border-radius: 12px !important;
+    transition: .25s;
+    font-weight: 600;
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .aura-btn-primary {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border-glass);
+    color: var(--text-main);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .aura-btn-primary:hover {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .aura-btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border-glass);
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .aura-btn-ghost:hover { color: var(--text-main); border-color: var(--text-muted); }
+  .aura-btn-accent {
+    background: linear-gradient(135deg, var(--cyan), #0891b2);
+    border: none;
+    color: #052027;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 4px 16px var(--cyan-soft);
+  }
+  .aura-btn-accent:hover {
+    color: #052027;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(34,211,238,0.3);
+  }
+  .aura-add-btn { white-space: nowrap; }
+  .aura-table-card { padding: 0.5rem 1rem 1rem; }
+  .aura-table { color: var(--text-main); margin-bottom: 0; border-collapse: separate; border-spacing: 0 8px; }
+  .aura-table thead th {
+    background: #162238 !important;
+    color: #9fb3d1 !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255,255,255,.08) !important;
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .aura-table tbody tr {
+    background: rgba(18,28,48,.65);
+    border: 1px solid rgba(255,255,255,.05);
+    transition: all .25s ease;
+    cursor: pointer;
+  }
+  .aura-table tbody tr:hover {
+    background: rgba(34,211,238,.08);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(0,0,0,.25);
+  }
+  .aura-table tbody tr:hover td {
+    background: rgba(34,211,238,.08) !important;
+  }
+  .aura-table tbody td {
+    background: rgba(18,28,48,.65) !important;
+    color: var(--text-main);
+    border: none;
+    padding: .9rem 1rem;
+    vertical-align: middle;
+  }
+  .aura-table tbody td:first-child {
+    border-radius: 16px 0 0 16px;
+  }
+  .aura-table tbody td:last-child {
+    border-radius: 0 16px 16px 0;
+  }
+  .aura-id-cell { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .aura-employee-cell { display: flex; align-items: center; gap: 10px; }
+  .aura-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #22d3ee, #0891b2);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    box-shadow: 0 0 18px rgba(34,211,238,.30);
+  }
+  .aura-employee-name { font-weight: 700; }
+  .aura-designation {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.05);
+    font-size: .82rem;
+  }
+  .aura-muted-cell { color: var(--text-muted); font-size: 0.9rem; }
+  .aura-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .aura-badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .aura-badge-success { background: rgba(34, 197, 94, 0.12); color: #4ade80; }
+  .aura-badge-success .aura-badge-dot { background: #4ade80; }
+  .aura-badge-danger { background: rgba(248, 113, 113, 0.12); color: #f87171; }
+  .aura-badge-danger .aura-badge-dot { background: #f87171; }
+  .aura-badge-warning { background: rgba(251, 191, 36, 0.12); color: #fbbf24; }
+  .aura-badge-warning .aura-badge-dot { background: #fbbf24; }
+  .aura-badge-info { background: rgba(34, 211, 238, 0.12); color: var(--cyan); }
+  .aura-badge-info .aura-badge-dot { background: var(--cyan); }
+  .aura-badge-neutral { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); }
+  .aura-badge-neutral .aura-badge-dot { background: var(--text-muted); }
+  .aura-action-group { display: flex; gap: 6px; justify-content: flex-end; }
+  .aura-btn-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    transition: .25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-glass);
+    background: rgba(255,255,255,0.03);
+    padding: 0;
+  }
+  .aura-btn-icon:hover {
+    transform: scale(1.08);
+  }
+  .aura-btn-view {
+    color: var(--cyan);
+    border: 1px solid rgba(34,211,238,.20);
+  }
+  .aura-btn-view:hover {
+    background: rgba(34,211,238,.15);
+    color: #67e8f9;
+  }
+  .aura-btn-edit {
+    color: #fbbf24;
+    border: 1px solid rgba(251,191,36,.20);
+  }
+  .aura-btn-edit:hover {
+    background: rgba(251,191,36,.15);
+    color: #ffd34d;
+  }
+  .aura-btn-delete {
+    color: #f87171;
+    border: 1px solid rgba(248,113,113,.20);
+  }
+  .aura-btn-delete:hover {
+    background: rgba(248,113,113,.15);
+    color: #ff8b8b;
+  }
+  .aura-empty-state {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    color: var(--text-muted);
+  }
+  .aura-empty-icon {
+    font-size: 2.5rem;
+    color: var(--cyan);
+    opacity: 0.6;
+    margin-bottom: 1rem;
+  }
+  .aura-empty-state h4 { color: var(--text-main); margin-bottom: 0.4rem; }
+  .aura-pagination .page-link {
+    background: var(--navy-panel-solid);
+    border: 1px solid var(--border-glass);
+    color: var(--text-muted);
+    margin: 0 3px;
+    border-radius: 12px !important;
+  }
+  .aura-pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--cyan), #0891b2);
+    border-color: transparent;
+    color: #052027;
+    font-weight: 700;
+    box-shadow: 0 0 20px rgba(34,211,238,.40);
+  }
+  .aura-pagination .page-link:hover { color: var(--text-main); border-color: var(--cyan); }
+  @media (max-width: 768px) {
+    .aura-toolbar { flex-direction: column; align-items: stretch; }
+    .aura-search-group { flex-wrap: wrap; }
+    .aura-search-input { flex: 1 1 100%; }
+    .aura-summary-row { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>AURA Executive Report</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            font-size:12px;
+            margin:30px;
+            color:#222;
+        }
+
+        h1{
+            text-align:center;
+            color:#1f4e79;
+        }
+
+        h2{
+            border-bottom:1px solid #ccc;
+            padding-bottom:5px;
+            margin-top:25px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:10px;
+        }
+
+        th,td{
+            border:1px solid #999;
+            padding:8px;
+            text-align:left;
+        }
+
+        th{
+            background:#efefef;
+        }
+
+        .info{
+            margin-bottom:20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>AURA Executive Report</h1>
+
+<div class="info">
+<b>Company:</b> {{ company_name }}<br>
+<b>Date:</b> {{ generated_date }}<br>
+<b>Time:</b> {{ generated_time }}
+</div>
+
+<h2>Business Summary</h2>
+
+<table>
+<tr><th>Total Employees</th><td>{{ total_employees }}</td></tr>
+<tr><th>Total Departments</th><td>{{ total_departments }}</td></tr>
+<tr><th>Total Projects</th><td>{{ total_projects }}</td></tr>
+<tr><th>Total Meetings</th><td>{{ total_meetings }}</td></tr>
+<tr><th>Attendance Rate</th><td>{{ attendance_rate }}%</td></tr>
+<tr><th>Business Health</th><td>{{ business_health }}</td></tr>
+<tr><th>Risk Level</th><td>{{ risk_level }}</td></tr>
+<tr><th>Growth Trend</th><td>{{ growth_trend }}</td></tr>
+</table>
+
+<h2>Department Summary</h2>
+
+<table>
+
+<tr>
+<th>Department</th>
+<th>Employees</th>
+<th>Performance</th>
+<th>Status</th>
+</tr>
+
+{% for dept in department_summary %}
+
+<tr>
+<td>{{ dept.name }}</td>
+<td>{{ dept.employee_count }}</td>
+<td>{{ dept.avg_performance }}%</td>
+<td>{{ dept.status }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+</body>
+
+</html>

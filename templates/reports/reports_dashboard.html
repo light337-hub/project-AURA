@@ -1,0 +1,1099 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Reports Dashboard
+{% endblock %}
+
+{% block head %}
+<!-- Bootstrap Icons (if not already in layout) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<!-- Google Fonts (if not already in layout) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --navy-950:#060b16;
+    --navy-900:#0a1224;
+    --navy-800:#0f1b32;
+    --navy-700:#152341;
+    --navy-600:#1b2c4f;
+    --blue-500:#3b82f6;
+    --blue-600:#2563eb;
+    --cyan-400:#22d3ee;
+    --cyan-500:#06b6d4;
+    --green-400:#34d399;
+    --green-500:#10b981;
+    --amber-400:#fbbf24;
+    --amber-500:#f59e0b;
+    --purple-400:#a78bfa;
+    --purple-500:#8b5cf6;
+    --red-400:#f87171;
+    --red-500:#ef4444;
+    --text-primary:#eaf1fb;
+    --text-secondary:#9fb0cc;
+    --text-muted:#6b7c9c;
+    --border-glass:rgba(255,255,255,0.08);
+    --glass-bg:rgba(255,255,255,0.035);
+    --glass-bg-strong:rgba(255,255,255,0.06);
+    --shadow-soft:0 10px 30px rgba(0,0,0,0.35);
+    --shadow-deep:0 20px 50px rgba(0,0,0,0.45);
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  /* Scoped to content area so we don't fight the main layout body styles */
+  .container-aura{
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 32px 24px 0 24px;
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  .container-aura h1,
+  .container-aura h2,
+  .container-aura h3,
+  .container-aura h4,
+  .container-aura .font-display{
+    font-family: 'Sora', 'Inter', sans-serif;
+  }
+
+  .container-aura a{ text-decoration:none; }
+
+  /* ===== HEADER ===== */
+  .report-header{
+    background: linear-gradient(135deg, var(--glass-bg-strong), var(--glass-bg));
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-soft);
+    padding: 32px 36px;
+    margin: 28px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .report-header::before{
+    content:"";
+    position:absolute;
+    top:-60%; right:-10%;
+    width:420px; height:420px;
+    background: radial-gradient(circle, rgba(59,130,246,0.25), transparent 70%);
+    pointer-events:none;
+  }
+
+  .header-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    gap:20px;
+    position:relative;
+    z-index:1;
+  }
+
+  .report-title{
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #ffffff 0%, var(--cyan-400) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .report-subtitle{
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .report-subtitle .bi{
+    color: var(--cyan-400);
+  }
+
+  .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 14px;
+    align-items:center;
+  }
+
+  .meta-chip{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background: var(--glass-bg);
+    border: 1px solid var(--border-glass);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+  }
+
+  .meta-chip .bi{
+    color: var(--blue-500);
+    font-size: 0.95rem;
+  }
+
+  .ai-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background: rgba(34,211,238,0.12);
+    color: var(--cyan-400);
+    border: 1px solid rgba(34,211,238,0.3);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .header-actions{
+    display:flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-aura{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: 1px solid var(--border-glass);
+    transition: all 0.25s ease;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-aura-ghost{
+    background: var(--glass-bg);
+    color: var(--text-primary);
+  }
+
+  .btn-aura-ghost:hover{
+    background: var(--glass-bg-strong);
+    color: #fff;
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  .btn-aura-primary{
+    background: linear-gradient(135deg, var(--blue-600), var(--cyan-500));
+    color: #fff;
+    border: none;
+    box-shadow: 0 8px 24px rgba(37,99,235,0.35);
+  }
+
+  .btn-aura-primary:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(6,182,212,0.4);
+    color:#fff;
+  }
+
+  .btn-aura-gold{
+    background: linear-gradient(135deg, #c9a24b, #e6c579);
+    color: var(--navy-950);
+    border: none;
+    box-shadow: 0 8px 24px rgba(201,162,75,0.3);
+  }
+
+  .btn-aura-gold:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(201,162,75,0.4);
+    color: var(--navy-950);
+  }
+
+  .ripple-span{
+    position: absolute;
+    border-radius: 50%;
+    transform: scale(0);
+    animation: ripple-anim 0.6s linear;
+    background: rgba(255,255,255,0.45);
+    pointer-events: none;
+  }
+
+  @keyframes ripple-anim{
+    to{ transform: scale(3.2); opacity: 0; }
+  }
+
+  /* ===== KPI CARDS ===== */
+  .kpi-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    margin-bottom: 30px;
+  }
+
+  .kpi-card{
+    background: linear-gradient(145deg, var(--glass-bg-strong), var(--glass-bg));
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 26px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .kpi-card:hover{
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-deep);
+    border-color: rgba(255,255,255,0.18);
+  }
+
+  .kpi-icon{
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+  }
+
+  .kpi-icon.blue{ background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .kpi-icon.green{ background: linear-gradient(135deg, #34d399, #059669); }
+  .kpi-icon.amber{ background: linear-gradient(135deg, #fbbf24, #d97706); }
+  .kpi-icon.cyan{ background: linear-gradient(135deg, #22d3ee, #0891b2); }
+
+  .kpi-value{
+    font-size: 2.1rem;
+    font-weight: 800;
+    font-family: 'Sora', sans-serif;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .kpi-label{
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .kpi-desc{
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* ===== SECTION PANEL ===== */
+  .panel{
+    background: linear-gradient(145deg, var(--glass-bg-strong), var(--glass-bg));
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-soft);
+    padding: 28px;
+    margin-bottom: 30px;
+  }
+
+  .panel-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .panel-title{
+    font-size: 1.3rem;
+    font-weight: 700;
+    display:flex;
+    align-items:center;
+    gap: 10px;
+  }
+
+  .panel-title .bi{
+    color: var(--cyan-400);
+    font-size: 1.4rem;
+  }
+
+  .panel-sub{
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ===== REPORT CARDS ===== */
+  .report-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .report-card{
+    background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    display:flex;
+    flex-direction:column;
+    gap: 14px;
+    position:relative;
+    overflow:hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .report-card:hover{
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-deep);
+    border-color: rgba(34,211,238,0.35);
+  }
+
+  .report-card::after{
+    content:"";
+    position:absolute;
+    top:-40%; right:-20%;
+    width:220px; height:220px;
+    background: radial-gradient(circle, rgba(59,130,246,0.14), transparent 70%);
+    pointer-events:none;
+  }
+
+  .report-card .report-icon{
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 1.7rem;
+    color:#fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  }
+
+  .report-card .report-icon.icon-navy{ background: linear-gradient(135deg, #0b1f3a, #2a4d8a); }
+  .report-card .report-icon.icon-blue{ background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .report-card .report-icon.icon-green{ background: linear-gradient(135deg, #34d399, #059669); }
+  .report-card .report-icon.icon-teal{ background: linear-gradient(135deg, #149ba0, #3fd0d6); }
+  .report-card .report-icon.icon-gold{ background: linear-gradient(135deg, #c9a24b, #e6c579); }
+  .report-card .report-icon.icon-purple{ background: linear-gradient(135deg, #7654e0, #a48af0); }
+
+  .report-card h5{
+    font-family:'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 1.08rem;
+    color:#fff;
+    margin: 0;
+  }
+
+  .report-card p.desc{
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .report-card-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .status-badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .status-badge .dot{
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .status-badge.ready{
+    background: rgba(16,185,129,0.15);
+    color: var(--green-400);
+    border: 1px solid rgba(16,185,129,0.35);
+  }
+
+  .status-badge.generated{
+    background: rgba(59,130,246,0.15);
+    color: #93c5fd;
+    border: 1px solid rgba(59,130,246,0.35);
+  }
+
+  .status-badge.soon{
+    background: rgba(251,191,36,0.15);
+    color: var(--amber-400);
+    border: 1px solid rgba(251,191,36,0.35);
+  }
+
+  .btn-open-report{
+    display:inline-flex;
+    align-items:center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--cyan-400);
+    background: rgba(34,211,238,0.08);
+    border: 1px solid rgba(34,211,238,0.25);
+    padding: 7px 16px;
+    border-radius: 10px;
+    transition: all 0.25s ease;
+  }
+
+  .btn-open-report:hover{
+    background: rgba(34,211,238,0.18);
+    color: #fff;
+    transform: translateX(2px);
+  }
+
+  /* ===== CATEGORY TABS ===== */
+  .category-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .category-card{
+    background: var(--glass-bg);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 22px;
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  }
+
+  .category-card:hover{
+    transform: translateY(-4px);
+    background: var(--glass-bg-strong);
+    border-color: rgba(255,255,255,0.18);
+  }
+
+  .category-card .cat-icon{
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size: 1.15rem;
+    margin-bottom: 14px;
+  }
+
+  .category-card h6{
+    font-family:'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color:#fff;
+    margin-bottom: 10px;
+  }
+
+  .category-card ul{
+    list-style:none;
+    padding:0;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    gap: 8px;
+  }
+
+  .category-card ul li{
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+
+  .category-card ul li .bi{
+    color: var(--cyan-400);
+    font-size: 0.7rem;
+  }
+
+  /* ===== AI INSIGHT CARDS ===== */
+  .insight-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+
+  .insight-card{
+    display:flex;
+    gap: 16px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(34,211,238,0.05));
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    position: relative;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+    overflow: hidden;
+  }
+
+  .insight-card::before{
+    content:"";
+    position:absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.5), rgba(34,211,238,0.5));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .insight-card:hover{
+    transform: translateY(-4px);
+    border-color: rgba(34,211,238,0.35);
+  }
+
+  .insight-icon{
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--blue-600), var(--cyan-500));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#fff;
+    font-size: 1.1rem;
+    box-shadow: 0 6px 16px rgba(6,182,212,0.3);
+  }
+
+  .insight-text-title{
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 4px;
+    color: #fff;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .insight-text-body{
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ===== QUICK ACTIONS ===== */
+  .quick-actions-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .quick-action-btn{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    background: var(--glass-bg);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    color: var(--text-primary);
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .quick-action-btn:hover{
+    background: var(--glass-bg-strong);
+    border-color: rgba(34,211,238,0.35);
+    transform: translateY(-3px);
+    color: #fff;
+  }
+
+  .quick-action-btn .qa-icon{
+    width: 40px; height: 40px;
+    border-radius: 11px;
+    display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(135deg, var(--blue-600), var(--cyan-500));
+    color:#fff;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+
+  .quick-action-btn .qa-label{
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .quick-actions-footer{
+    display:flex;
+    justify-content:center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  /* ===== FOOTER ===== */
+  .report-footer{
+    text-align: center;
+    padding: 28px 20px 10px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .report-footer strong{
+    color: var(--text-secondary);
+  }
+
+  .report-footer .brand{
+    color: var(--cyan-400);
+    font-weight: 700;
+  }
+
+  .report-footer .version-tag{
+    display:inline-block;
+    margin-top: 6px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    background: var(--glass-bg);
+    border: 1px solid var(--border-glass);
+    padding: 3px 12px;
+    border-radius: 999px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1200px){
+    .kpi-grid{ grid-template-columns: repeat(2, 1fr); }
+    .report-grid{ grid-template-columns: repeat(2, 1fr); }
+    .category-grid{ grid-template-columns: repeat(2, 1fr); }
+    .insight-grid{ grid-template-columns: 1fr; }
+    .quick-actions-grid{ grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 700px){
+    .kpi-grid{ grid-template-columns: 1fr; }
+    .report-grid{ grid-template-columns: 1fr; }
+    .category-grid{ grid-template-columns: 1fr; }
+    .quick-actions-grid{ grid-template-columns: 1fr; }
+    .header-top{ flex-direction: column; }
+    .header-actions{ width: 100%; }
+    .btn-aura{ flex:1; justify-content:center; }
+  }
+
+  /* ===== PRINT ===== */
+  @media print{
+    @page{
+      size: A4;
+      margin: 14mm;
+    }
+
+    body{
+      background: #fff !important;
+      color: #000 !important;
+    }
+
+    .aura-topbar,
+    .header-actions,
+    .no-print,
+    .quick-actions-footer,
+    .btn-open-report,
+    .search-box{
+      display: none !important;
+    }
+
+    .report-header,
+    .panel,
+    .kpi-card,
+    .report-card,
+    .category-card,
+    .insight-card,
+    .quick-action-btn{
+      background: #fff !important;
+      border: 1px solid #ccc !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      color: #000 !important;
+    }
+
+    .report-title,
+    .kpi-value,
+    .panel-title,
+    .report-card h5,
+    .category-card h6,
+    .insight-text-title{
+      color: #000 !important;
+      -webkit-text-fill-color: #000 !important;
+    }
+
+    .report-subtitle,
+    .kpi-desc,
+    .desc,
+    .insight-text-body,
+    .meta-chip,
+    .panel-sub{
+      color: #333 !important;
+    }
+
+    .container-aura{
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-aura">
+
+  <!-- ===== HEADER ===== -->
+  <div class="report-header">
+    <div class="header-top">
+      <div>
+        <h1 class="report-title"><i class="bi bi-bar-chart-line-fill"></i> Reports Dashboard</h1>
+        <div class="report-subtitle">
+          <i class="bi bi-diagram-3"></i>
+          <span>Centralized Business Reporting Center</span>
+        </div>
+        <div class="meta-row">
+          <div class="meta-chip"><i class="bi bi-buildings"></i> {{ company_name }}</div>
+          <div class="meta-chip"><i class="bi bi-calendar3"></i> Generated: {{ generated_date }}</div>
+          <div class="meta-chip"><i class="bi bi-clock-history"></i> Time: {{ generated_time }}</div>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button class="btn-aura btn-aura-gold" id="generateAllBtn">
+          <i class="bi bi-stars"></i> Generate All Reports
+        </button>
+        <button class="btn-aura btn-aura-primary" onclick="window.print()">
+          <i class="bi bi-printer-fill"></i> Print Dashboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KPI CARDS ===== -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon blue"><i class="bi bi-folder2-open"></i></div>
+      <div class="kpi-value">{{ available_reports|default(5) }}</div>
+      <div class="kpi-label">Available Reports</div>
+      <div class="kpi-desc">Full reporting catalog across AURA</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon green"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="kpi-value">{{ generated_reports|default(5) }}</div>
+      <div class="kpi-label">Generated Reports</div>
+      <div class="kpi-desc">Reports ready and previously generated</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon amber"><i class="bi bi-hourglass-split"></i></div>
+      <div class="kpi-value">{{ pending_reports|default(0) }}</div>
+      <div class="kpi-label">Pending Reports</div>
+      <div class="kpi-desc">Awaiting generation this cycle</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon cyan"><i class="bi bi-diagram-3-fill"></i></div>
+      <div class="kpi-value">{{ business_modules|default(6) }}</div>
+      <div class="kpi-label">Business Modules</div>
+      <div class="kpi-desc">Modules feeding the intelligence engine</div>
+    </div>
+  </div>
+
+  <!-- ===== REPORTS CENTER ===== -->
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title"><i class="bi bi-collection"></i> Reports Center</div>
+        <div class="panel-sub">Generate and open reports across every business function</div>
+      </div>
+    </div>
+
+    <div class="report-grid">
+
+      <div class="report-card">
+        <div class="report-icon icon-navy"><i class="bi bi-file-earmark-bar-graph"></i></div>
+        <h5>Executive Report</h5>
+        <p class="desc">Executive Summary &mdash; a consolidated, decision-ready view of workforce, projects, attendance, and overall business health.</p>
+        <div class="report-card-footer">
+          <span class="status-badge generated"><span class="dot"></span> Generated</span>
+          <a href="{{ url_for('reports.executive_report') }}" class="btn-open-report">Open Report <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon icon-blue"><i class="bi bi-people-fill"></i></div>
+        <h5>Employee Report</h5>
+        <p class="desc">Employee Analytics &mdash; complete workforce directory, headcount by department, and active vs inactive breakdown.</p>
+        <div class="report-card-footer">
+          <span class="status-badge generated"><span class="dot"></span> Generated</span>
+          <a href="{{ url_for('reports.employee_report') }}" class="btn-open-report">Open Report <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon icon-green"><i class="bi bi-calendar2-check"></i></div>
+        <h5>Attendance Report</h5>
+        <p class="desc">Attendance Analytics &mdash; presence, absence, and leave trends across the organization for the current cycle.</p>
+        <div class="report-card-footer">
+          <span class="status-badge generated"><span class="dot"></span> Generated</span>
+          <a href="{{ url_for('reports.attendance_report') }}" class="btn-open-report">Open Report <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon icon-teal"><i class="bi bi-kanban-fill"></i></div>
+        <h5>Project Report</h5>
+        <p class="desc">Project Analytics &mdash; portfolio-wide status covering completed, ongoing, and delayed initiatives.</p>
+        <div class="report-card-footer">
+          <span class="status-badge generated"><span class="dot"></span> Generated</span>
+          <a href="{{ url_for('reports.project_report') }}" class="btn-open-report">Open Report <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <div class="report-icon icon-gold"><i class="bi bi-camera-video-fill"></i></div>
+        <h5>Meeting Report</h5>
+        <p class="desc">Meeting Analytics &mdash; frequency, participation, and coordination trends across teams and departments.</p>
+        <div class="report-card-footer">
+          <span class="status-badge generated"><span class="dot"></span> Generated</span>
+          <a href="{{ url_for('reports.meeting_report') }}" class="btn-open-report">Open Report <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== REPORT CATEGORIES ===== -->
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title"><i class="bi bi-grid-3x3-gap"></i> Report Categories</div>
+        <div class="panel-sub">Reports grouped by business function for faster access</div>
+      </div>
+    </div>
+
+    <div class="category-grid">
+
+      <div class="category-card">
+        <div class="cat-icon" style="background:linear-gradient(135deg,#0b1f3a,#2a4d8a);"><i class="bi bi-briefcase-fill"></i></div>
+        <h6>Executive Reports</h6>
+        <ul>
+          <li><i class="bi bi-dot"></i>Executive Report</li>
+        </ul>
+      </div>
+
+      <div class="category-card">
+        <div class="cat-icon" style="background:linear-gradient(135deg,#149ba0,#3fd0d6);"><i class="bi bi-gear-wide-connected"></i></div>
+        <h6>Operational Reports</h6>
+        <ul>
+          <li><i class="bi bi-dot"></i>Project Report</li>
+          <li><i class="bi bi-dot"></i>Meeting Report</li>
+        </ul>
+      </div>
+
+      <div class="category-card">
+        <div class="cat-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><i class="bi bi-person-badge-fill"></i></div>
+        <h6>Human Resource Reports</h6>
+        <ul>
+          <li><i class="bi bi-dot"></i>Employee Report</li>
+          <li><i class="bi bi-dot"></i>Attendance Report</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== AI SMART REPORTING ===== -->
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title"><i class="bi bi-cpu"></i> AI Smart Reporting</div>
+        <div class="panel-sub">Intelligence-generated summaries drawn from live operational signals</div>
+      </div>
+      <span class="ai-tag no-print"><i class="bi bi-cpu"></i> AURA AI</span>
+    </div>
+
+    <div class="insight-grid">
+      <div class="insight-card">
+        <div class="insight-icon"><i class="bi bi-journal-text"></i></div>
+        <div>
+          <div class="insight-text-title">Executive Decision Summary <span class="ai-tag">AI</span></div>
+          <div class="insight-text-body">A consolidated narrative of workforce, project, and attendance signals, framed for fast executive decision-making.</div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-icon"><i class="bi bi-heart-pulse"></i></div>
+        <div>
+          <div class="insight-text-title">Business Health Prediction <span class="ai-tag">AI</span></div>
+          <div class="insight-text-body">Forward-looking projection of the organization's health score based on current productivity and delivery trends.</div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <div>
+          <div class="insight-text-title">Attendance Trend Analysis <span class="ai-tag">AI</span></div>
+          <div class="insight-text-body">Pattern detection across presence, absence, and leave data to flag emerging attendance risks early.</div>
+        </div>
+      </div>
+
+      <div class="insight-card">
+        <div class="insight-icon"><i class="bi bi-people"></i></div>
+        <div>
+          <div class="insight-text-title">Workforce Intelligence <span class="ai-tag">AI</span></div>
+          <div class="insight-text-body">Cross-department staffing insight highlighting balance, gaps, and retention signals across the organization.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUICK ACTIONS ===== -->
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title"><i class="bi bi-lightning-charge-fill"></i> Quick Actions</div>
+        <div class="panel-sub">Jump straight into generating any report</div>
+      </div>
+    </div>
+
+    <div class="quick-actions-grid">
+      <a href="{{ url_for('reports.executive_report') }}" class="quick-action-btn">
+        <div class="qa-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+        <div class="qa-label">Generate Executive Report</div>
+      </a>
+      <a href="{{ url_for('reports.employee_report') }}" class="quick-action-btn">
+        <div class="qa-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="qa-label">Employee Report</div>
+      </a>
+      <a href="{{ url_for('reports.attendance_report') }}" class="quick-action-btn">
+        <div class="qa-icon"><i class="bi bi-calendar2-check"></i></div>
+        <div class="qa-label">Attendance Report</div>
+      </a>
+      <a href="{{ url_for('reports.project_report') }}" class="quick-action-btn">
+        <div class="qa-icon"><i class="bi bi-kanban-fill"></i></div>
+        <div class="qa-label">Project Report</div>
+      </a>
+      <a href="{{ url_for('reports.meeting_report') }}" class="quick-action-btn">
+        <div class="qa-icon"><i class="bi bi-camera-video-fill"></i></div>
+        <div class="qa-label">Meeting Report</div>
+      </a>
+    </div>
+
+    <div class="quick-actions-footer no-print">
+      <button class="btn-aura btn-aura-gold" id="generateAllBtn2">
+        <i class="bi bi-stars"></i> Generate All
+      </button>
+      <button class="btn-aura btn-aura-primary" onclick="window.print()">
+        <i class="bi bi-printer-fill"></i> Print
+      </button>
+      <button class="btn-aura btn-aura-ghost" id="exportBtn">
+        <i class="bi bi-download"></i> Export
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <div class="report-footer">
+    <p class="mb-1">Generated by <span class="brand">AURA</span> Decision Intelligence Platform.</p>
+    <p class="mb-1">Enterprise Decision Intelligence Platform</p>
+    <span class="version-tag">Version 1.0</span>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.documentElement.style.scrollBehavior = 'smooth';
+
+  function createRipple(event) {
+    const button = event.currentTarget;
+    const circle = document.createElement('span');
+    const diameter = Math.max(button.clientWidth, button.clientHeight);
+    const radius = diameter / 2;
+
+    circle.style.width = circle.style.height = diameter + 'px';
+    circle.style.left = (event.clientX - button.getBoundingClientRect().left - radius) + 'px';
+    circle.style.top = (event.clientY - button.getBoundingClientRect().top - radius) + 'px';
+    circle.classList.add('ripple-span');
+
+    const existingRipple = button.querySelector('.ripple-span');
+    if (existingRipple) {
+      existingRipple.remove();
+    }
+
+    button.appendChild(circle);
+
+    setTimeout(function () {
+      circle.remove();
+    }, 600);
+  }
+
+  document.querySelectorAll('.btn-aura, .quick-action-btn, .btn-open-report').forEach(function (btn) {
+    btn.addEventListener('click', createRipple);
+  });
+
+  function handleGenerateAll() {
+    const originalReports = document.querySelectorAll('.status-badge.ready, .status-badge.soon');
+    originalReports.forEach(function (badge, index) {
+      setTimeout(function () {
+        badge.classList.remove('ready', 'soon');
+        badge.classList.add('generated');
+        badge.innerHTML = '<span class="dot"></span> Generated';
+      }, index * 180);
+    });
+  }
+
+  const generateAllBtn = document.getElementById('generateAllBtn');
+  const generateAllBtn2 = document.getElementById('generateAllBtn2');
+  if (generateAllBtn) generateAllBtn.addEventListener('click', handleGenerateAll);
+  if (generateAllBtn2) generateAllBtn2.addEventListener('click', handleGenerateAll);
+
+  const exportBtn = document.getElementById('exportBtn');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', function () {
+      alert('Export functionality coming soon in AURA.');
+    });
+  }
+
+  const observerTargets = document.querySelectorAll('.kpi-card, .report-card, .category-card, .insight-card, .quick-action-btn');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.style.animation = 'none';
+        }
+      });
+    }, { threshold: 0.15 });
+    observerTargets.forEach(function (el) { io.observe(el); });
+  }
+</script>
+{% endblock %}

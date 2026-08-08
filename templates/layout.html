@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>AURA</title>
+
+    <!-- Inter from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    {% block head %}{% endblock %}
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: #0B1220;
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: 270px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0B1220 0%, #111827 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 24px 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 8px 0 30px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: width 0.25s ease, transform 0.25s ease;
+        }
+
+        /* Custom scrollbar for sidebar */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(79, 209, 255, 0.25);
+            border-radius: 3px;
+        }
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(79, 209, 255, 0.45);
+        }
+        .sidebar {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(79, 209, 255, 0.25) transparent;
+        }
+
+        /* Logo area */
+        .sidebar-logo {
+            margin-bottom: 32px;
+            padding: 0 4px;
+        }
+        .sidebar-logo .logo-icon {
+            font-size: 28px;
+            color: #4FD1FF;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .sidebar-logo h2 {
+            color: #4FD1FF;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+            margin: 0 0 4px 0;
+        }
+        .sidebar-logo .logo-subtitle {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.55);
+            line-height: 1.35;
+            font-weight: 500;
+        }
+        .sidebar-logo .logo-edition {
+            display: inline-block;
+            margin-top: 8px;
+            font-size: 0.65rem;
+            color: #4FD1FF;
+            background: rgba(79, 209, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        /* Menu links */
+        .sidebar-nav {
+            flex: 1;
+        }
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 16px;
+            height: 52px;
+            margin-bottom: 4px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.85);
+            border-radius: 10px;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            position: relative;
+            font-size: 0.925rem;
+            font-weight: 500;
+        }
+        .sidebar a i {
+            width: 22px;
+            text-align: center;
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.65);
+            transition: color 0.2s ease;
+        }
+        .sidebar a:hover {
+            background: #1E293B;
+            color: #4FD1FF;
+            transform: translateX(4px);
+        }
+        .sidebar a:hover i {
+            color: #4FD1FF;
+        }
+
+        /* Active menu item */
+        .sidebar a.active {
+            background: rgba(30, 41, 59, 0.9);
+            color: #4FD1FF;
+        }
+        .sidebar a.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 10px;
+            bottom: 10px;
+            width: 3px;
+            background: #4FD1FF;
+            border-radius: 0 3px 3px 0;
+        }
+        .sidebar a.active i {
+            color: #4FD1FF;
+        }
+
+        /* Section dividers */
+        .sidebar-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 16px 8px;
+        }
+
+        /* Sidebar footer */
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            text-align: center;
+        }
+        .sidebar-footer p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+            line-height: 1.5;
+        }
+        .sidebar-footer .footer-brand {
+            color: rgba(255, 255, 255, 0.55);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        /* ========== CONTENT ========== */
+        .content {
+            margin-left: 270px;
+            padding: 24px;
+            min-height: 100vh;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        table {
+            background: #1E293B;
+        }
+        th {
+            color: #4FD1FF;
+        }
+
+        /* ========== UTILITY CLASSES ========== */
+        .btn-primary-aura {
+            background: #4FD1FF;
+            color: #0B1220;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s ease, transform 0.15s ease;
+        }
+        .btn-primary-aura:hover {
+            background: #38bdf8;
+            color: #0B1220;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary-aura {
+            background: transparent;
+            color: #4FD1FF;
+            border: 1px solid rgba(79, 209, 255, 0.4);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-secondary-aura:hover {
+            background: rgba(79, 209, 255, 0.1);
+            border-color: #4FD1FF;
+            color: #4FD1FF;
+        }
+
+        .card-aura {
+            background: #1E293B;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 16px;
+            letter-spacing: -0.01em;
+        }
+
+        .badge-aura {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(79, 209, 255, 0.15);
+            color: #4FD1FF;
+        }
+
+        .panel-aura {
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1100;
+            background: #1E293B;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #4FD1FF;
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 72px;
+                padding: 20px 12px;
+            }
+            .sidebar .logo-text,
+            .sidebar .logo-subtitle,
+            .sidebar .logo-edition,
+            .sidebar a span,
+            .sidebar-footer {
+                display: none;
+            }
+            .sidebar-logo {
+                text-align: center;
+                margin-bottom: 24px;
+            }
+            .sidebar-logo .logo-icon {
+                margin-bottom: 0;
+            }
+            .sidebar a {
+                justify-content: center;
+                padding: 0;
+                height: 48px;
+            }
+            .sidebar a i {
+                width: auto;
+                font-size: 1.15rem;
+            }
+            .sidebar a:hover {
+                transform: none;
+            }
+            .sidebar a.active::before {
+                top: 8px;
+                bottom: 8px;
+            }
+            .content {
+                margin-left: 72px;
+            }
+            .sidebar-toggle {
+                display: none; /* icon-only mode is always visible on tablet */
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 270px;
+                padding: 24px 20px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .sidebar .logo-text,
+            .sidebar .logo-subtitle,
+            .sidebar .logo-edition,
+            .sidebar a span,
+            .sidebar-footer {
+                display: block;
+            }
+            .sidebar-logo {
+                text-align: left;
+            }
+            .sidebar a {
+                justify-content: flex-start;
+                padding: 0 16px;
+                height: 52px;
+            }
+            .sidebar a i {
+                width: 22px;
+            }
+            .content {
+                margin-left: 0;
+            }
+            .sidebar-toggle {
+                display: flex;
+            }
+            body.sidebar-open::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+            }
+        }
+
+        /* ========== PRINT ========== */
+        @media print {
+            .sidebar,
+            .sidebar-toggle {
+                display: none !important;
+            }
+            .content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+        }
+/* ==============================
+        AURA Assistant
+=================================*/
+
+#auraAssistantBtn{
+
+    position:fixed;
+    right:25px;
+    bottom:25px;
+
+    width:65px;
+    height:65px;
+
+    background:#4FD1FF;
+
+    border-radius:50%;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    cursor:pointer;
+
+    color:#0B1220;
+
+    font-size:28px;
+
+    box-shadow:0 10px 30px rgba(79,209,255,.45);
+
+    z-index:9999;
+
+    transition:.3s;
+}
+
+#auraAssistantBtn:hover{
+
+    transform:scale(1.08);
+}
+
+#auraAssistantBox{
+
+    position:fixed;
+
+    right:25px;
+    bottom:100px;
+
+    width:360px;
+
+    background:#1E293B;
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+    display:none;
+
+    box-shadow:0 20px 50px rgba(0,0,0,.5);
+
+    border:1px solid rgba(79,209,255,.15);
+
+    z-index:9999;
+
+}
+
+.assistant-header{
+
+    background:#111827;
+
+    padding:15px 18px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    color:#4FD1FF;
+
+    font-weight:600;
+}
+
+.assistant-header button{
+
+    background:none;
+
+    border:none;
+
+    color:white;
+
+    font-size:18px;
+}
+
+.assistant-body{
+
+    padding:20px;
+
+}
+
+.assistant-body h5{
+
+    color:white;
+
+    margin-bottom:12px;
+}
+
+.assistant-body p{
+
+    color:#bfc8d6;
+
+    font-size:14px;
+}
+
+.assistant-body ul{
+
+    padding-left:18px;
+
+    color:white;
+
+    font-size:14px;
+}
+
+.coming-btn{
+
+    width:100%;
+
+    margin-top:18px;
+
+    background:#4FD1FF;
+
+    color:#0B1220;
+
+    border:none;
+
+    padding:12px;
+
+    border-radius:10px;
+
+    font-weight:700;
+
+    cursor:not-allowed;
+
+}
+    </style>
+</head>
+
+<body>
+
+    <!-- Mobile hamburger -->
+    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">⬢</div>
+            <h2 class="logo-text">AURA</h2>
+            <div class="logo-subtitle">Artificial Unified<br>Resource Analytics</div>
+            
+        </div>
+        
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard"><i class="fa-solid fa-chart-line"></i> <span>Dashboard</span></a>
+            <a href="/ai-analytics"><i class="fa-solid fa-robot"></i> <span>AI Analytics</span></a>
+            <a href="/employees"><i class="fa-solid fa-users"></i> <span>Employees</span></a>
+            <a href="/departments"><i class="fa-solid fa-sitemap"></i> <span>Departments</span></a>
+            <a href="/attendance"><i class="fa-solid fa-calendar-check"></i> <span>Attendance</span></a>
+            <a href="/projects"><i class="fa-solid fa-folder-open"></i> <span>Projects</span></a>
+            <a href="/meetings"><i class="fa-solid fa-calendar-days"></i> <span>Meetings</span></a>
+
+<a href="/email">
+    <i class="fa-solid fa-envelope"></i>
+    <span>Email Center</span>
+</a>
+
+
+
+<div class="sidebar-divider"></div>
+
+            <a href="/business-health"><i class="fa-solid fa-heart-pulse"></i> <span>Business Health</span></a>
+            <a href="/reports"><i class="fa-solid fa-file-lines"></i> <span>Reports</span></a>
+            <a href="/whatsapp"><i class="fa-brands fa-whatsapp"></i> <span>Share to WhatsApp</span></a>
+
+            <div class="sidebar-divider"></div>
+
+            <a href="/"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p class="footer-brand">AURA small& medium Enterprise</p>
+            <p>Version 1.0</p>
+            <p>© 2026</p>
+        </div>
+    </div>
+
+    
+
+    <div class="content">
+        {% block content %}{% endblock %}
+    </div>
+<!-- ================= AURA Assistant ================= -->
+
+<div id="auraAssistantBtn">
+    <i class="fa-solid fa-robot"></i>
+</div>
+
+<div id="auraAssistantBox">
+    <div class="assistant-header">
+        <div>
+            <i class="fa-solid fa-robot"></i>
+            <span>AURA Assistant</span>
+        </div>
+
+        <button id="closeAssistant">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="assistant-body">
+
+        <h5>Welcome 👋</h5>
+
+        <p>
+            AURA Assistant is currently under development.
+        </p>
+
+        <hr>
+
+        <p><strong>Coming Soon</strong></p>
+
+        <ul>
+            <li>Answer company questions</li>
+            <li>Generate reports</li>
+            <li>Business insights</li>
+            <li>ML Predictions</li>
+            <li>Executive recommendations</li>
+        </ul>
+
+        <button class="coming-btn" disabled>
+            Coming Soon
+        </button>
+
+    </div>
+</div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        // Mobile sidebar toggle
+        (function () {
+            const toggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (toggle && sidebar) {
+                toggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('open');
+                    document.body.classList.toggle('sidebar-open');
+                });
+                // Close on overlay click
+                document.body.addEventListener('click', function (e) {
+                    if (document.body.classList.contains('sidebar-open') &&
+                        !sidebar.contains(e.target) &&
+                        !toggle.contains(e.target)) {
+                        sidebar.classList.remove('open');
+                        document.body.classList.remove('sidebar-open');
+                    }
+                });
+            }
+
+            // Auto-highlight active menu item based on current path
+            const path = window.location.pathname.replace(/\/$/, '') || '/';
+            document.querySelectorAll('.sidebar-nav a').forEach(function (link) {
+                const href = link.getAttribute('href').replace(/\/$/, '') || '/';
+                if (href === path || (href !== '/' && path.startsWith(href))) {
+                    link.classList.add('active');
+                }
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+  <script>
+
+const auraBtn=document.getElementById("auraAssistantBtn");
+
+const auraBox=document.getElementById("auraAssistantBox");
+
+const closeBtn=document.getElementById("closeAssistant");
+
+auraBtn.onclick=function(){
+
+    auraBox.style.display="block";
+
+}
+
+closeBtn.onclick=function(){
+
+    auraBox.style.display="none";
+
+}
+
+</script>
+
+</body>
+</html>

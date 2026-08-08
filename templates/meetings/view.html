@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="container-fluid px-4">
+
+    <h1 class="text-info mb-4">
+        📅 Meeting Details
+    </h1>
+
+    <div class="card bg-dark text-white border-0 shadow-lg">
+
+        <div class="card-header">
+
+            <h3>{{ meeting.meeting_title }}</h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <strong>Company</strong><br>
+                    {{ meeting.company_name }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Department</strong><br>
+                    {{ meeting.department_name }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Organizer</strong><br>
+                    {{ meeting.organizer }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Status</strong><br>
+
+                    {% if meeting.status=="Upcoming" %}
+                        <span class="badge bg-primary">Upcoming</span>
+
+                    {% elif meeting.status=="Completed" %}
+                        <span class="badge bg-success">Completed</span>
+
+                    {% elif meeting.status=="Cancelled" %}
+                        <span class="badge bg-danger">Cancelled</span>
+
+                    {% elif meeting.status=="Ongoing" %}
+                        <span class="badge bg-warning text-dark">Ongoing</span>
+
+                    {% else %}
+                        <span class="badge bg-secondary">{{ meeting.status }}</span>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Meeting Date</strong><br>
+                    {{ meeting.meeting_date }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Meeting Time</strong><br>
+                    {{ meeting.meeting_time }}
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <strong>Participants</strong>
+
+                    <div class="border rounded p-3 mt-2">
+                        {{ meeting.participants }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <strong>Agenda</strong>
+
+                    <div class="border rounded p-3 mt-2">
+                        {{ meeting.agenda }}
+                    </div>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <strong>Location</strong><br>
+                    {{ meeting.location }}
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <strong>Created At</strong><br>
+                    {{ meeting.created_at }}
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer">
+
+            <a href="/meetings" class="btn btn-secondary">
+                ← Back
+            </a>
+
+            {% if role == "Manager" %}
+<a href="/edit-meeting/{{ meeting.meeting_id }}"
+   class="btn btn-warning">
+    Edit Meeting
+</a>
+{% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

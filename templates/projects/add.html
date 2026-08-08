@@ -1,0 +1,294 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<style>
+    .aura-page {
+        background: #0B1220;
+        min-height: 100%;
+        padding: 2rem 1rem 3rem;
+    }
+
+    .aura-page-header {
+        max-width: 900px;
+        margin: 0 auto 1.75rem;
+    }
+
+    .aura-page-header .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #06B6D4;
+        margin-bottom: 0.5rem;
+    }
+
+    .aura-page-header h1 {
+        color: #FFFFFF;
+        font-weight: 700;
+        font-size: 1.85rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .aura-page-header p {
+        color: #94A3B8;
+        font-size: 0.95rem;
+        margin-bottom: 0;
+    }
+
+    .aura-card {
+        max-width: 900px;
+        margin: 0 auto;
+        background: rgba(17, 24, 39, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 1rem;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+    }
+
+    .aura-card-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1.25rem 1.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: linear-gradient(90deg, rgba(59, 130, 246, 0.12), rgba(6, 182, 212, 0.06));
+    }
+
+    .aura-card-header .icon-badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 0.65rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #3B82F6, #06B6D4);
+        color: #FFFFFF;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .aura-card-header h3 {
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+
+    .aura-card-header span {
+        color: #94A3B8;
+        font-size: 0.82rem;
+    }
+
+    .aura-card-body {
+        padding: 1.75rem;
+    }
+
+    .aura-label {
+        color: #94A3B8;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        margin-bottom: 0.4rem;
+        display: block;
+    }
+
+    .aura-input,
+    .aura-select {
+        background: #0B1220;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #FFFFFF;
+        border-radius: 0.6rem;
+        padding: 0.65rem 0.85rem;
+        font-size: 0.9rem;
+        width: 100%;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .aura-input::placeholder {
+        color: #64748B;
+    }
+
+    .aura-input:focus,
+    .aura-select:focus {
+        outline: none;
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        background: #0B1220;
+        color: #FFFFFF;
+    }
+
+    .aura-select option {
+        background: #111827;
+        color: #FFFFFF;
+    }
+
+    .aura-field {
+        margin-bottom: 1.25rem;
+    }
+
+    .aura-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        margin-top: 0.5rem;
+    }
+
+    .aura-btn-primary {
+        background: linear-gradient(135deg, #3B82F6, #06B6D4);
+        border: none;
+        color: #FFFFFF;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.65rem 1.5rem;
+        border-radius: 0.6rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .aura-btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+        color: #FFFFFF;
+    }
+
+    .aura-btn-secondary {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #94A3B8;
+        font-weight: 600;
+        font-size: 0.9rem;
+        padding: 0.65rem 1.5rem;
+        border-radius: 0.6rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .aura-btn-secondary:hover {
+        border-color: rgba(255, 255, 255, 0.3);
+        color: #FFFFFF;
+    }
+
+    @media (max-width: 576px) {
+        .aura-card-body {
+            padding: 1.25rem;
+        }
+
+        .aura-actions {
+            flex-direction: column-reverse;
+            gap: 0.75rem;
+            align-items: stretch;
+        }
+
+        .aura-actions .aura-btn-primary,
+        .aura-actions .aura-btn-secondary {
+            justify-content: center;
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="aura-page">
+
+    <div class="aura-page-header">
+        <span class="eyebrow"><i class="fas fa-diagram-project"></i> Projects</span>
+        <h1>Add Project</h1>
+        <p>Create a new project and assign it to a company.</p>
+    </div>
+
+    <div class="aura-card">
+
+        <div class="aura-card-header">
+            <div class="icon-badge">
+                <i class="fas fa-diagram-project"></i>
+            </div>
+            <div>
+                <h3>Project Details</h3>
+                <span>Fill in the information below to add a new project</span>
+            </div>
+        </div>
+
+        <div class="aura-card-body">
+
+            <form method="POST">
+
+                <div class="aura-field">
+                    <label class="aura-label">Company</label>
+                    <select name="company_id" class="aura-select">
+
+                        {% for c in companies %}
+                        <option value="{{ c.company_id }}">
+                            {{ c.company_name }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div class="aura-field">
+                    <label class="aura-label">Project Name</label>
+                    <input type="text" name="project_name" class="aura-input">
+                </div>
+
+                <div class="aura-field">
+                    <label class="aura-label">Project Manager</label>
+                    <input type="text" name="project_manager" class="aura-input">
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 aura-field">
+                        <label class="aura-label">Start Date</label>
+                        <input type="date" name="start_date" class="aura-input">
+                    </div>
+
+                    <div class="col-md-6 aura-field">
+                        <label class="aura-label">End Date</label>
+                        <input type="date" name="end_date" class="aura-input">
+                    </div>
+
+                </div>
+
+                <div class="aura-field">
+                    <label class="aura-label">Status</label>
+                    <select name="status" class="aura-select">
+                        <option>Planning</option>
+                        <option>In Progress</option>
+                        <option>Completed</option>
+                    </select>
+                </div>
+
+                <div class="aura-actions">
+
+                    <a href="/projects" class="aura-btn-secondary">
+                        <i class="fas fa-arrow-left"></i>
+                        Cancel
+                    </a>
+
+                    <button class="aura-btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Project
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,257 @@
+{# templates/email/compose_email.html #}
+{% extends "layout.html" %}
+
+{% block head %}
+<style>
+    .form-header {
+        margin-bottom: 24px;
+    }
+    .form-header h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 6px;
+        letter-spacing: -0.01em;
+    }
+    .form-header p {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .aura-label {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .aura-input,
+    .aura-textarea {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        width: 100%;
+    }
+    .aura-input:focus,
+    .aura-textarea:focus {
+        outline: none;
+        border-color: #4FD1FF;
+        box-shadow: none;
+        background: #111827;
+        color: #fff;
+    }
+    .aura-textarea {
+        resize: vertical;
+        min-height: 180px;
+    }
+
+    .recipient-picker {
+        max-height: 260px;
+        overflow-y: auto;
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 8px;
+    }
+    .recipient-picker::-webkit-scrollbar {
+        width: 6px;
+    }
+    .recipient-picker::-webkit-scrollbar-thumb {
+        background: rgba(79, 209, 255, 0.25);
+        border-radius: 3px;
+    }
+
+    .recipient-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        transition: background 0.15s ease;
+    }
+    .recipient-item:hover {
+        background: rgba(79, 209, 255, 0.06);
+    }
+    .recipient-item input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #4FD1FF;
+        flex-shrink: 0;
+    }
+    .recipient-item label {
+        margin: 0;
+        cursor: pointer;
+        width: 100%;
+    }
+    .recipient-name {
+        color: #fff;
+        font-size: 0.88rem;
+        font-weight: 500;
+    }
+    .recipient-meta {
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 0.76rem;
+    }
+
+    .recipient-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    .recipient-toolbar .select-links {
+        display: flex;
+        gap: 12px;
+    }
+    .recipient-toolbar a {
+        font-size: 0.78rem;
+        color: #4FD1FF;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .recipient-toolbar a:hover {
+        text-decoration: underline;
+    }
+    .selected-count {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="form-header">
+    <h1>Compose Email</h1>
+    <p>Draft and send a custom email to one or more active recipients.</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} border-0" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="card-aura" style="max-width: 800px;">
+    <form method="post" action="{{ url_for('email.compose_email') }}" id="composeForm">
+
+        <div class="mb-3">
+            <div class="recipient-toolbar">
+                <label class="aura-label mb-0">Recipients</label>
+                <div class="select-links">
+                    <a href="#" id="selectAllLink">Select All</a>
+                    <a href="#" id="clearAllLink">Clear All</a>
+                </div>
+            </div>
+
+            {% if recipients and recipients|length > 0 %}
+            <div class="recipient-picker">
+                {% for r in recipients %}
+                {% set selected_ids = form_data.getlist('recipient_ids') if form_data else [] %}
+                <div class="recipient-item">
+                    <input
+                        type="checkbox"
+                        name="recipient_ids"
+                        id="recipient_{{ r['recipient_id'] }}"
+                        value="{{ r['recipient_id'] }}"
+                        {% if r['recipient_id']|string in selected_ids %}checked{% endif %}
+                    >
+                    <label for="recipient_{{ r['recipient_id'] }}">
+                        <div class="recipient-name">{{ r["name"] }}</div>
+                        <div class="recipient-meta">
+                            {{ r["email"] }}
+                            {% if r["designation"] %} &bull; {{ r["designation"] }}{% endif %}
+                            {% if r["department"] %} &bull; {{ r["department"] }}{% endif %}
+                        </div>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="selected-count mt-2" id="selectedCount">0 recipient(s) selected</div>
+            {% else %}
+            <div class="panel-aura text-center py-3" style="color: rgba(255,255,255,0.5);">
+                <i class="fa-solid fa-user-slash mb-2" style="font-size: 1.2rem; color: rgba(79,209,255,0.4);"></i>
+                <div>No active recipients found. Please add recipients first.</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="aura-label">Subject</label>
+            <input
+                type="text"
+                name="subject"
+                class="aura-input"
+                placeholder="Enter email subject"
+                value="{{ form_data.get('subject', '') if form_data else '' }}"
+            >
+        </div>
+
+        <div class="mb-4">
+            <label class="aura-label">Message</label>
+            <textarea
+                name="message"
+                class="aura-textarea"
+                placeholder="Write your message here..."
+            >{{ form_data.get('message', '') if form_data else '' }}</textarea>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-primary-aura" {% if not recipients or recipients|length == 0 %}disabled{% endif %}>
+                <i class="fa-solid fa-paper-plane"></i> Send Email
+            </button>
+            <button type="reset" class="btn-secondary-aura" id="clearBtn">
+                <i class="fa-solid fa-rotate-left"></i> Clear
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    (function () {
+        const form = document.getElementById('composeForm');
+        const checkboxes = form ? form.querySelectorAll('input[name="recipient_ids"]') : [];
+        const selectedCount = document.getElementById('selectedCount');
+        const selectAllLink = document.getElementById('selectAllLink');
+        const clearAllLink = document.getElementById('clearAllLink');
+
+        function updateCount() {
+            if (!selectedCount) return;
+            const checked = form.querySelectorAll('input[name="recipient_ids"]:checked').length;
+            selectedCount.textContent = checked + ' recipient(s) selected';
+        }
+
+        checkboxes.forEach(function (cb) {
+            cb.addEventListener('change', updateCount);
+        });
+
+        if (selectAllLink) {
+            selectAllLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                checkboxes.forEach(function (cb) { cb.checked = true; });
+                updateCount();
+            });
+        }
+
+        if (clearAllLink) {
+            clearAllLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                checkboxes.forEach(function (cb) { cb.checked = false; });
+                updateCount();
+            });
+        }
+
+        updateCount();
+    })();
+</script>
+
+{% endblock %}

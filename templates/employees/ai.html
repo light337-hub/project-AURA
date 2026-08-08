@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h1 class="text-info mb-4">
+    👥 Employee AI
+</h1>
+
+<div class="card bg-dark text-white border-0 shadow-lg">
+
+    <div class="card-body">
+
+        <h3 class="mb-4">
+            Employee Performance Prediction
+        </h3>
+
+        <form method="POST" action="/employee-ai/predict">
+
+            <div class="mb-3">
+                <label class="form-label">Experience (Years)</label>
+                <input
+                    type="number"
+                    name="experience"
+                    class="form-control"
+                    placeholder="Enter years of experience"
+                    required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Attendance (%)</label>
+                <input
+                    type="number"
+                    name="attendance"
+                    class="form-control"
+                    placeholder="Enter attendance percentage"
+                    required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Projects Completed</label>
+                <input
+                    type="number"
+                    name="projects_completed"
+                    class="form-control"
+                    placeholder="Enter completed projects"
+                    required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Performance Score</label>
+                <input
+                    type="number"
+                    name="performance_score"
+                    class="form-control"
+                    placeholder="Enter performance score"
+                    required>
+            </div>
+
+            <button type="submit" class="btn btn-info">
+                Predict
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

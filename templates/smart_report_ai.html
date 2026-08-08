@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h1 class="text-info mb-4">
+📊 Smart Report AI
+</h1>
+
+<div class="card bg-dark text-white border-0 shadow-lg">
+
+<div class="card-body">
+
+<h3 class="mb-4">
+🤖 AI Business Insights
+</h3>
+
+<ul class="list-group list-group-flush">
+
+<li class="list-group-item bg-dark text-white">
+👥 Total Employees : <b>{{ employees }}</b>
+</li>
+
+<li class="list-group-item bg-dark text-white">
+🏛 Departments : <b>{{ departments }}</b>
+</li>
+
+<li class="list-group-item bg-dark text-white">
+📁 Total Projects : <b>{{ projects }}</b>
+</li>
+
+<li class="list-group-item bg-dark text-white">
+✅ Completed Projects : <b>{{ completed }}</b>
+</li>
+
+<li class="list-group-item bg-dark text-white">
+🚀 Running Projects : <b>{{ progress }}</b>
+</li>
+
+<li class="list-group-item bg-dark text-white">
+📋 Planning Projects : <b>{{ planning }}</b>
+</li>
+
+<li class="list-group-item bg-dark text-success">
+⭐ Completion Rate : <b>{{ completion_rate }}%</b>
+</li>
+
+</ul>
+
+<hr>
+
+<h4 class="text-info">
+💡 AI Recommendations
+</h4>
+
+<ul>
+<li>Increase focus on delayed projects.</li>
+<li>Maintain employee attendance above 90%.</li>
+<li>Allocate more resources to active projects.</li>
+<li>Improve project completion rate.</li>
+<li>Monitor workforce performance regularly.</li>
+</ul>
+
+</div>
+
+</div>
+
+{% endblock %}

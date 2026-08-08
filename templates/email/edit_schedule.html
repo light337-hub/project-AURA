@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>Edit Scheduled Email</h2>
+
+<div class="card-aura mt-3" style="max-width: 700px;">
+
+<form method="POST">
+
+    <div class="mb-3">
+        <label class="form-label">Report Type</label>
+        <select name="report_type" class="form-select" required>
+    <option value="">Select Report Type</option>
+    {% for key, value in report_types.items() %}
+        <option value="{{ key }}"
+            {% if schedule.report_type == key %}selected{% endif %}>
+            {{ value }}
+        </option>
+    {% endfor %}
+</select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Frequency</label>
+        <select name="frequency" id="frequency" class="form-select" required onchange="toggleDayField()">
+            <option value="Daily" {% if schedule.frequency == "Daily" %}selected{% endif %}>Daily</option>
+            <option value="Weekly" {% if schedule.frequency == "Weekly" %}selected{% endif %}>Weekly</option>
+            <option value="Monthly" {% if schedule.frequency == "Monthly" %}selected{% endif %}>Monthly</option>
+        </select>
+    </div>
+
+    <div class="mb-3" id="dayOfWeekField" style="display:none;">
+        <label class="form-label">Day of Week</label>
+        <select name="day_of_week" class="form-select">
+            <option value="Monday" {% if schedule.day_of_week == "Monday" %}selected{% endif %}>Monday</option>
+            <option value="Tuesday" {% if schedule.day_of_week == "Tuesday" %}selected{% endif %}>Tuesday</option>
+            <option value="Wednesday" {% if schedule.day_of_week == "Wednesday" %}selected{% endif %}>Wednesday</option>
+            <option value="Thursday" {% if schedule.day_of_week == "Thursday" %}selected{% endif %}>Thursday</option>
+            <option value="Friday" {% if schedule.day_of_week == "Friday" %}selected{% endif %}>Friday</option>
+            <option value="Saturday" {% if schedule.day_of_week == "Saturday" %}selected{% endif %}>Saturday</option>
+            <option value="Sunday" {% if schedule.day_of_week == "Sunday" %}selected{% endif %}>Sunday</option>
+        </select>
+    </div>
+
+    <div class="mb-3" id="dayOfMonthField" style="display:none;">
+        <label class="form-label">Day of Month</label>
+        <input
+            type="number"
+            name="day_of_month"
+            class="form-control"
+            min="1"
+            max="31"
+            value="{{ schedule.day_of_month or '' }}">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Send Time</label>
+        <input
+            type="time"
+            name="send_time"
+            class="form-control"
+            value="{{ schedule.send_time }}"
+            required>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Recipient</label>
+        <select name="recipient_email" class="form-select" required>
+            {% for recipient in recipients %}
+                <option value="{{ recipient.email }}" {% if schedule.recipient_email == recipient.email %}selected{% endif %}>
+                    {{ recipient.name }} ({{ recipient.email }})
+                </option>
+            {% endfor %}
+        </select>
+        <div class="form-text">
+            Recipients are managed from the Email Center's recipient list.
+        </div>
+    </div>
+
+    <div class="mb-3 form-check">
+        <input
+            type="checkbox"
+            name="enabled"
+            id="enabled"
+            class="form-check-input"
+            {% if schedule.enabled == 1 %}checked{% endif %}>
+        <label class="form-check-label" for="enabled">
+            Enabled
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Update Schedule
+    </button>
+
+    <a href="{{ url_for('email.scheduled_emails_list') }}" class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleDayField() {
+        const frequency = document.getElementById("frequency").value;
+        const weekField = document.getElementById("dayOfWeekField");
+        const monthField = document.getElementById("dayOfMonthField");
+
+        weekField.style.display = "none";
+        monthField.style.display = "none";
+
+        if (frequency === "Weekly") {
+            weekField.style.display = "block";
+        } else if (frequency === "Monthly") {
+            monthField.style.display = "block";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", toggleDayField);
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2>Add Company</h2>
+
+<form method="POST">
+
+<div class="mb-3">
+<label>Company Name</label>
+<input type="text" name="company_name" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Company Code</label>
+<input type="text" name="company_code" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Industry</label>
+<input type="text" name="industry" class="form-control" required>
+</div>
+
+<div class="mb-3">
+<label>Email</label>
+<input type="email" name="email" class="form-control">
+</div>
+
+<div class="mb-3">
+<label>Phone</label>
+<input type="text" name="phone" class="form-control">
+</div>
+
+<div class="mb-3">
+<label>Status</label>
+<select name="status" class="form-control">
+<option>Active</option>
+<option>Inactive</option>
+</select>
+</div>
+
+<button class="btn btn-success">
+Save Company
+</button>
+
+<a href="/companies" class="btn btn-secondary">
+Cancel
+</a>
+
+</form>
+
+{% endblock %}

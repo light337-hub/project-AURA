@@ -1,0 +1,189 @@
+{# templates/email/smtp_settings.html #}
+{% extends "layout.html" %}
+
+{% block head %}
+<style>
+    .form-header {
+        margin-bottom: 24px;
+    }
+    .form-header h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 6px;
+        letter-spacing: -0.01em;
+    }
+    .form-header p {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .aura-label {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .aura-input {
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        width: 100%;
+    }
+    .aura-input:focus {
+        outline: none;
+        border-color: #4FD1FF;
+        box-shadow: none;
+        background: #111827;
+        color: #fff;
+    }
+    .aura-input::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+    .aura-hint {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.4);
+        margin-top: 6px;
+    }
+
+    .tls-switch {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        background: #111827;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+    }
+    .tls-switch label {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.88rem;
+        font-weight: 500;
+    }
+    .form-check-input {
+        background-color: #0B1220;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+    .form-check-input:checked {
+        background-color: #4FD1FF;
+        border-color: #4FD1FF;
+    }
+    .form-check-input:focus {
+        box-shadow: none;
+        border-color: #4FD1FF;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="form-header">
+    <h1>SMTP Settings</h1>
+    <p>Configure the outgoing mail server used for enterprise email communication.</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} border-0" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="card-aura" style="max-width: 700px;">
+    <form method="post" action="{{ url_for('email.save_smtp_settings') }}">
+
+        <div class="mb-3">
+            <label class="aura-label">SMTP Server</label>
+            <input
+                type="text"
+                name="smtp_server"
+                class="aura-input"
+                placeholder="e.g. smtp.gmail.com"
+                value="{{ settings['smtp_server'] if settings else 'smtp.gmail.com' }}"
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="aura-label">SMTP Port</label>
+            <input
+                type="number"
+                name="smtp_port"
+                class="aura-input"
+                placeholder="e.g. 587"
+                value="{{ settings['smtp_port'] if settings else 587 }}"
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="aura-label">Sender Email</label>
+            <input
+                type="email"
+                name="sender_email"
+                class="aura-input"
+                placeholder="e.g. noreply@company.com"
+                value="{{ settings['sender_email'] if settings else '' }}"
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="aura-label">App Password</label>
+            <input
+                type="password"
+                name="app_password"
+                class="aura-input"
+                placeholder="{{ 'Leave blank to keep existing password' if settings else 'Enter app password' }}"
+                autocomplete="new-password"
+            >
+            {% if settings %}
+            <div class="aura-hint">Leave blank to keep the currently saved password.</div>
+            {% endif %}
+        </div>
+
+        <div class="mb-4">
+            <label class="aura-label">Security</label>
+            <div class="tls-switch">
+                <div class="form-check form-switch mb-0">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="enableTls"
+                        name="enable_tls"
+                        value="1"
+                        {% if settings and settings['enable_tls'] %}checked{% endif %}
+                    >
+                </div>
+                <label for="enableTls">Enable TLS</label>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn-primary-aura">
+                <i class="fa-solid fa-floppy-disk"></i> Save Settings
+            </button>
+        </div>
+    </form>
+
+    <hr style="border-color: rgba(255,255,255,0.06); margin: 24px 0;">
+
+    <form method="post" action="{{ url_for('email.test_smtp_connection') }}">
+        <button type="submit" class="btn-secondary-aura">
+            <i class="fa-solid fa-plug-circle-check"></i> Test Connection
+        </button>
+        <span class="aura-hint d-block mt-2">
+            Tests the connection using the currently saved SMTP settings.
+        </span>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,400 @@
+{# templates/email/dashboard.html #}
+{% extends "layout.html" %}
+
+{% block head %}
+<style>
+    .email-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+    .email-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 6px;
+        letter-spacing: -0.01em;
+    }
+    .email-header p {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+    .email-header .meta {
+        text-align: right;
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.45);
+    }
+
+    .kpi-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .kpi-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        background: rgba(79, 209, 255, 0.12);
+        color: #4FD1FF;
+        flex-shrink: 0;
+    }
+    .kpi-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.2;
+    }
+    .kpi-label {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.55);
+        font-weight: 500;
+    }
+
+    .quick-action-card {
+        background: rgba(30, 41, 59, 0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 14px;
+        padding: 28px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        text-decoration: none;
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+    .quick-action-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(79, 209, 255, 0.4);
+        background: rgba(30, 41, 59, 0.9);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .quick-action-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 10px;
+        background: rgba(79, 209, 255, 0.12);
+        color: #4FD1FF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        transition: background 0.22s ease, color 0.22s ease;
+    }
+    .quick-action-card:hover .quick-action-icon {
+        background: #4FD1FF;
+        color: #0B1220;
+    }
+    .quick-action-card h5 {
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        margin: 0;
+    }
+    .quick-action-card p {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 0.82rem;
+        margin: 0;
+        flex: 1;
+    }
+    .quick-action-cta {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #4FD1FF;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .status-pill {
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .status-sent {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ADE80;
+    }
+    .status-failed {
+        background: rgba(248, 113, 113, 0.15);
+        color: #F87171;
+    }
+    .status-pending {
+        background: rgba(250, 204, 21, 0.15);
+        color: #FACC15;
+    }
+    .status-default {
+        background: rgba(148, 163, 184, 0.15);
+        color: #94A3B8;
+    }
+
+    .activity-table thead th {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #4FD1FF;
+        padding-bottom: 12px;
+    }
+    .activity-table tbody td {
+        padding: 12px 8px;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.85);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .activity-table tbody tr:hover {
+        background: rgba(79, 209, 255, 0.04);
+    }
+    /* ===== Fix Recent Email Activity Table ===== */
+
+.activity-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.activity-table,
+.activity-table thead,
+.activity-table tbody,
+.activity-table tr,
+.activity-table th,
+.activity-table td {
+    background: transparent !important;
+}
+
+.activity-table th {
+    color: #4FD1FF !important;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.activity-table td {
+    color: rgba(255,255,255,.9) !important;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.activity-table tbody tr:hover td {
+    background: rgba(79,209,255,.05) !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="email-header">
+    <div>
+        <h1>Email Center</h1>
+        <p>Manage enterprise email communication, scheduled reports and recipients.</p>
+    </div>
+    <div class="meta">
+        <div>{{ company_name }}</div>
+        <div>{{ generated_date }} &bull; {{ generated_time }}</div>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="card-aura kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-paper-plane"></i></div>
+            <div>
+                <div class="kpi-value">{{ emails_sent_today }}</div>
+                <div class="kpi-label">Emails Sent Today</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card-aura kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-address-book"></i></div>
+            <div>
+                <div class="kpi-value">{{ total_recipients }}</div>
+                <div class="kpi-label">
+    {% if session["role"] == "Manager" %}
+        Recipients
+    {% else %}
+        My Total Emails
+    {% endif %}
+</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card-aura kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <div>
+                <div class="kpi-value">{{ scheduled_jobs }}</div>
+                <div class="kpi-label">Scheduled Jobs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card-aura kpi-card">
+            <div class="kpi-icon"><i class="fa-solid fa-chart-simple"></i></div>
+            <div>
+                <div class="kpi-value">{% if success_rate is not none %}
+{{ success_rate }}%
+{% else %}
+--
+{% endif %}</div>
+                <div class="kpi-label">Success Rate</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section-title">Quick Actions</div>
+
+<div class="row g-3 mb-4">
+
+    <!-- Compose Email -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('email.compose_email') }}" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <h5>Compose Email</h5>
+            <p>Draft and send a custom email to one or more recipients.</p>
+            <span class="quick-action-cta">
+                Compose <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </a>
+    </div>
+
+    {% if session["role"] == "Manager" %}
+
+    <!-- Send Reports -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('email.send_reports') }}" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-file-export"></i>
+            </div>
+            <h5>Send Reports</h5>
+            <p>Deliver dashboard and analytics reports directly via email.</p>
+            <span class="quick-action-cta">
+                Send <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </a>
+    </div>
+
+    <!-- Scheduled Emails -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('email.scheduled_emails_list') }}" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <h5>Scheduled Emails</h5>
+            <p>View and manage automated recurring report schedules.</p>
+            <span class="quick-action-cta">
+                Manage <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </a>
+    </div>
+
+    <!-- Recipients -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('email.recipients_list') }}" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-users-line"></i>
+            </div>
+            <h5>Recipients</h5>
+            <p>Manage recipient groups and individual contact records.</p>
+            <span class="quick-action-cta">
+                View <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </a>
+    </div>
+
+    <!-- SMTP Settings -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('email.smtp_settings') }}" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-gear"></i>
+            </div>
+            <h5>SMTP Settings</h5>
+            <p>Configure the outgoing mail server and sender credentials.</p>
+            <span class="quick-action-cta">
+                Configure <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </a>
+    </div>
+
+    {% endif %}
+
+    <!-- Email History (Visible to Everyone) -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('email.email_history') }}" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <h5>Email History</h5>
+            <p>Review the full log of outgoing enterprise emails.</p>
+            <span class="quick-action-cta">
+                Review <i class="fa-solid fa-arrow-right"></i>
+            </span>
+        </a>
+    </div>
+
+</div>
+
+{% if session["role"] == "Manager" %}
+<!-- Recent Email Activity -->
+<div class="card-aura">
+    <div class="section-title">Recent Email Activity</div>
+
+    {% if recent_activity and recent_activity|length > 0 %}
+    <div class="table-responsive">
+        <table class="table table-borderless activity-table mb-0">
+            <thead>
+                <tr>
+                    <th>Recipient</th>
+                    <th>Subject</th>
+                    <th>Report</th>
+                    <th>Status</th>
+                    <th>Sent Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in recent_activity %}
+                <tr>
+                    <td>{{ row["recipient_email"] or "-" }}</td>
+                    <td>{{ row["subject"] or "-" }}</td>
+                    <td>{{ row["report_name"] or "-" }}</td>
+                    <td>
+                        {% if row["status"] == "Sent" %}
+                            <span class="status-pill status-sent">Sent</span>
+                        {% elif row["status"] == "Failed" %}
+                            <span class="status-pill status-failed">Failed</span>
+                        {% elif row["status"] == "Pending" %}
+                            <span class="status-pill status-pending">Pending</span>
+                        {% else %}
+                            <span class="status-pill status-default">{{ row["status"] or "Unknown" }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ row["sent_at"] or "-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="panel-aura text-center py-4" style="color: rgba(255,255,255,0.5);">
+        <i class="fa-solid fa-envelope-open-text mb-2"
+           style="font-size:1.5rem;color:rgba(79,209,255,.4);"></i>
+        <div>
+            No email activity available.<br>
+            Email records will appear here after sending emails.
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

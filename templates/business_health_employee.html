@@ -1,0 +1,157 @@
+{% extends "layout.html" %}
+
+{% block title %}Business Health - Employee{% endblock %}
+
+{% block head %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modules/business_health_employee.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="eh-page">
+    <div class="eh-container">
+
+        <!-- ==================== HEADER ==================== -->
+        <div class="eh-header">
+            <div class="eh-brand">
+                <div class="eh-brand-mark"><i class="bi bi-person-workspace"></i></div>
+                <div>
+                    <h1>My Workspace</h1>
+                    <p>Personal dashboard and work summary</p>
+                </div>
+            </div>
+            <div class="eh-header-right">
+                <div class="eh-mini-stat">
+                    <div class="eh-metric-label">Last Updated</div>
+                    <div class="eh-mini-value">{{ last_updated }}</div>
+                </div>
+                <div class="eh-live-chip"><span class="eh-live-dot"></span>LIVE</div>
+            </div>
+        </div>
+
+        <!-- ==================== KPI GRID ==================== -->
+        <div class="eh-section">
+            <div class="eh-kpi-grid">
+
+                <!-- Attendance -->
+                <div class="eh-kpi eh-card">
+                    <div class="eh-kpi-top">
+                        <div class="eh-kpi-icon" style="background:rgba(52,211,153,0.15);color:var(--green);">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="eh-kpi-value" style="color:var(--green);">{{ attendance_health }}%</div>
+                        <div class="eh-kpi-caption">Attendance Health</div>
+                        <div class="eh-kpi-sub">
+                            Present: {{ present }} &middot; Late: {{ late }} &middot; Leave: {{ leave }}
+                        </div>
+                        <div class="eh-kpi-bar"><span style="width:{{ attendance_health }}%;background:linear-gradient(90deg,#34D399,#6EE7B7);"></span></div>
+                    </div>
+                </div>
+
+                <!-- Projects -->
+                <div class="eh-kpi eh-card">
+                    <div class="eh-kpi-top">
+                        <div class="eh-kpi-icon" style="background:rgba(34,211,238,0.15);color:var(--cyan);">
+                            <i class="bi bi-briefcase"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="eh-kpi-value" style="color:var(--cyan);">{{ total_projects }}</div>
+                        <div class="eh-kpi-caption">Projects</div>
+                        <div class="eh-kpi-sub">Active projects assigned to you</div>
+                        <div class="eh-kpi-bar"><span style="width:{{ (completed_projects / total_projects * 100) if total_projects else 0 }}%;background:linear-gradient(90deg,#22D3EE,#67E8F9);"></span></div>
+                    </div>
+                </div>
+
+                <!-- Meetings -->
+                <div class="eh-kpi eh-card">
+                    <div class="eh-kpi-top">
+                        <div class="eh-kpi-icon" style="background:rgba(251,191,36,0.15);color:var(--amber);">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="eh-kpi-value" style="color:var(--amber);">{{ total_meetings }}</div>
+                        <div class="eh-kpi-caption">Meetings</div>
+                        <div class="eh-kpi-sub">Scheduled meetings</div>
+                        <div class="eh-kpi-bar"><span style="width:{{ (completed_meetings / total_meetings * 100) if total_meetings else 0 }}%;background:linear-gradient(90deg,#FBBF24,#FCD34D);"></span></div>
+                    </div>
+                </div>
+
+                <!-- Performance -->
+                <div class="eh-kpi eh-card">
+                    <div class="eh-kpi-top">
+                        <div class="eh-kpi-icon" style="background:rgba(59,130,246,0.15);color:var(--blue);">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="eh-kpi-value" style="color:var(--blue);">{{ business_health_score }}%</div>
+                        <div class="eh-kpi-caption">Performance</div>
+                        <div class="eh-kpi-sub">Overall score</div>
+                        <div class="eh-kpi-bar"><span style="width:{{ business_health_score }}%;background:linear-gradient(90deg,#3B82F6,#60A5FA);"></span></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ==================== PERSONAL AI ASSISTANT ==================== -->
+        <div class="eh-section">
+            <div class="eh-panel eh-card">
+                <div class="eh-panel-header">
+                    <div class="eh-panel-icon"><i class="bi bi-robot"></i></div>
+                    <div>
+                        <h2 class="eh-panel-title">Personal AI Insights</h2>
+                        <p class="eh-panel-sub">Insights generated from your personal activity.</p>
+                    </div>
+                </div>
+
+                <div class="eh-insight-list">
+                    {% for insight in insights %}
+                    <div class="eh-insight-card">
+                        <div class="eh-insight-icon"><i class="bi bi-stars"></i></div>
+                        <div class="eh-insight-text">{{ insight }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RECOMMENDATIONS ==================== -->
+        <div class="eh-section">
+            <div class="eh-panel eh-card">
+                <div class="eh-panel-header">
+                    <div class="eh-panel-icon" style="background:rgba(52,211,153,0.15);color:var(--green);">
+                        <i class="bi bi-pin-angle-fill"></i>
+                    </div>
+                    <div>
+                        <h2 class="eh-panel-title">Recommended Actions</h2>
+                        <p class="eh-panel-sub">Suggested next steps based on your activity.</p>
+                    </div>
+                </div>
+
+                <div class="eh-reco-list">
+                    {% for item in recommendations %}
+                    <div class="eh-reco-card">
+                        <div class="eh-reco-bullet"><i class="bi bi-pin-angle-fill"></i></div>
+                        <div class="eh-reco-text">{{ item }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

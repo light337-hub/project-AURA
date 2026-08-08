@@ -1,0 +1,931 @@
+/* =========================================================================
+   AURA — Enterprise Login
+   Deep navy glass theme. Split-screen: ambient AI brand panel + login card.
+   Vanilla CSS only — no frameworks.
+   ========================================================================= */
+
+:root {
+    /* ---- Palette ---- */
+    --aura-bg: #07111F;
+    --aura-bg-2: #0B1220;
+    --aura-card: rgba(255, 255, 255, 0.08);
+    --aura-card-strong: rgba(255, 255, 255, 0.11);
+    --aura-border: rgba(255, 255, 255, 0.12);
+    --aura-border-hi: rgba(79, 209, 255, 0.45);
+    --aura-cyan: #4FD1FF;
+    --aura-violet: #7C5CFF;
+    --aura-success: #2DD4BF;
+    --aura-text: #FFFFFF;
+    --aura-text-soft: rgba(255, 255, 255, 0.7);
+    --aura-text-faint: rgba(255, 255, 255, 0.45);
+    --aura-silver: #C8D4E0;
+    --aura-ice: #A8D8F0;
+
+    /* ---- Type ---- */
+    --aura-font-display: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    --aura-font-body: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    --aura-font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+
+    /* ---- Misc ---- */
+    --aura-radius-lg: 26px;
+    --aura-radius-md: 14px;
+    --aura-radius-sm: 10px;
+    --aura-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--aura-bg);
+    color: var(--aura-text);
+    font-family: var(--aura-font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; }
+
+/* Visible, high-contrast focus states everywhere (accessibility floor) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+.aura-checkbox input:focus-visible + span {
+    outline: 2px solid var(--aura-cyan);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* =========================== LAYOUT SHELL =============================== */
+
+.aura-login {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+}
+
+/* =========================== LEFT: BRAND PANEL =========================== */
+
+.aura-brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px;
+    background:
+        radial-gradient(circle at 18% 20%, rgba(79, 209, 255, 0.10), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(79, 209, 255, 0.06), transparent 45%),
+        linear-gradient(160deg, var(--aura-bg) 0%, var(--aura-bg-2) 100%);
+}
+
+/* Slow-drifting gradient mesh, purely decorative */
+.aura-mesh {
+    position: absolute;
+    inset: -20%;
+    background:
+        radial-gradient(circle at 30% 30%, rgba(79, 209, 255, 0.06), transparent 40%),
+        radial-gradient(circle at 70% 65%, rgba(168, 216, 240, 0.05), transparent 42%);
+    filter: blur(40px);
+    animation: aura-mesh-drift 22s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+@keyframes aura-mesh-drift {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(3%, -3%, 0) scale(1.06); }
+}
+
+/* Faint digital grid for enterprise/technical texture */
+.aura-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 42px 42px;
+    -webkit-mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 72%);
+            mask-image: radial-gradient(ellipse at 30% 40%, #000 0%, transparent 72%);
+    opacity: 0.25;
+    pointer-events: none;
+}
+
+/* Neural network connections */
+.aura-neural {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.25;
+    pointer-events: none;
+}
+.aura-neural-lines line {
+    stroke: rgba(79, 209, 255, 0.22);
+    stroke-width: 1;
+    animation: aura-line-pulse 6s ease-in-out infinite;
+}
+.aura-neural-lines line:nth-child(odd) { animation-delay: -1.5s; }
+.aura-neural-lines line:nth-child(3n) { animation-delay: -3s; }
+@keyframes aura-line-pulse {
+    0%, 100% { opacity: 0.15; }
+    50%      { opacity: 0.40; }
+}
+.aura-neural-nodes circle {
+    fill: var(--aura-cyan);
+    filter: drop-shadow(0 0 4px rgba(79, 209, 255, 0.35));
+    animation: aura-node-glow 4.5s ease-in-out infinite;
+}
+.aura-neural-nodes circle:nth-child(odd) { animation-delay: -1.2s; fill: var(--aura-ice); filter: drop-shadow(0 0 4px rgba(168, 216, 240, 0.30)); }
+.aura-neural-nodes circle:nth-child(3n)  { animation-delay: -2.4s; }
+@keyframes aura-node-glow {
+    0%, 100% { opacity: 0.45; r: 4; }
+    50%      { opacity: 0.85; r: 5; }
+}
+
+/* Floating ambient particles */
+.aura-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.25;
+}
+.aura-particles span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--aura-cyan);
+    box-shadow: 0 0 6px 1px rgba(79, 209, 255, 0.30);
+    opacity: 0.5;
+    animation: aura-float 14s ease-in-out infinite;
+}
+.aura-particles span:nth-child(1)  { top: 18%; left: 12%; animation-duration: 16s; }
+.aura-particles span:nth-child(2)  { top: 62%; left: 22%; animation-duration: 12s; animation-delay: -2s; background: var(--aura-ice); box-shadow: 0 0 6px 1px rgba(168, 216, 240, 0.30); }
+.aura-particles span:nth-child(3)  { top: 35%; left: 55%; animation-duration: 18s; animation-delay: -6s; }
+.aura-particles span:nth-child(4)  { top: 75%; left: 48%; animation-duration: 13s; animation-delay: -4s; background: var(--aura-silver); box-shadow: 0 0 6px 1px rgba(200, 212, 224, 0.28); }
+.aura-particles span:nth-child(5)  { top: 10%; left: 72%; animation-duration: 15s; animation-delay: -8s; }
+.aura-particles span:nth-child(6)  { top: 50%; left: 82%; animation-duration: 17s; animation-delay: -3s; }
+.aura-particles span:nth-child(7)  { top: 85%; left: 68%; animation-duration: 11s; animation-delay: -5s; background: var(--aura-ice); box-shadow: 0 0 6px 1px rgba(168, 216, 240, 0.30); }
+.aura-particles span:nth-child(8)  { top: 28%; left: 33%; animation-duration: 19s; animation-delay: -9s; }
+.aura-particles span:nth-child(9)  { top: 92%; left: 25%; animation-duration: 14s; animation-delay: -1s; }
+.aura-particles span:nth-child(10) { top: 5%;  left: 45%; animation-duration: 20s; animation-delay: -7s; }
+@keyframes aura-float {
+    0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.30; }
+    50%      { transform: translate3d(14px, -22px, 0); opacity: 0.70; }
+}
+
+/* Brand content */
+.aura-brand-content {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+    gap:0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    animation: aura-fade-up 0.7s var(--aura-ease) both;
+}
+@keyframes aura-fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.aura-mark {
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+    filter: drop-shadow(0 12px 28px rgba(79, 209, 255, 0.22));
+}
+.aura-mark svg { width: 100%; height: 100%; }
+
+.aura-wordmark{
+
+    margin:0;
+
+    font-size:72px;
+
+    font-weight:800;
+
+    letter-spacing:-3px;
+
+    line-height:1;
+
+    background:linear-gradient(
+        180deg,
+        #ffffff,
+        #d7e9ff,
+        #53c9ff
+    );
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+.hero-divider{
+
+    width:90px;
+
+    height:3px;
+
+    border-radius:20px;
+
+    margin:18px 0 24px;
+
+    background:linear-gradient(
+        90deg,
+        #4FD1FF,
+        transparent
+    );
+}
+
+.aura-tagline {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--aura-text);
+}
+
+.aura-subtitle {
+    margin: 0 0 32px;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--aura-text-soft);
+    line-height: 1.6;
+    max-width: 380px;
+}
+
+.aura-feature-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.aura-feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    color: var(--aura-text-soft);
+    font-weight: 500;
+}
+.aura-feature-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--aura-cyan), var(--aura-ice));
+    flex-shrink: 0;
+    box-shadow: 0 0 6px rgba(79, 209, 255, 0.35);
+}
+
+.aura-brand-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: 56px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--aura-text-faint);
+    font-family: var(--aura-font-mono);
+    letter-spacing: 0.02em;
+}
+.aura-dot-sep { opacity: 0.5; }
+
+/* =========================== RIGHT: LOGIN PANEL =========================== */
+
+.aura-login-panel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background: var(--aura-bg-2);
+    border-left: 1px solid var(--aura-border);
+}
+
+.aura-login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 40px 36px 32px;
+    border-radius: var(--aura-radius-lg);
+    background: linear-gradient(160deg, var(--aura-card-strong), var(--aura-card));
+    border: 1px solid var(--aura-border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.02) inset,
+        0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    animation: aura-card-rise 0.8s var(--aura-ease) both;
+    animation-delay: 0.1s;
+}
+@keyframes aura-card-rise {
+    from { opacity: 0; transform: translateY(22px) scale(0.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.aura-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 26px;
+}
+.aura-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, 0.12);
+    border: 1px solid rgba(45, 212, 191, 0.28);
+    color: var(--aura-success);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+.aura-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--aura-success);
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55);
+    animation: aura-pulse 2.2s infinite;
+}
+@keyframes aura-pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55); }
+    70%  { box-shadow: 0 0 0 6px rgba(45, 212, 191, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0); }
+}
+.aura-clock {
+    font-family: var(--aura-font-mono);
+    font-size: 11px;
+    color: var(--aura-text-faint);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.aura-card-head { margin-bottom: 26px; }
+.aura-card-head h2 {
+    margin: 0 0 6px;
+    font-family: var(--aura-font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--aura-text);
+}
+.aura-card-head p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--aura-text-soft);
+    line-height: 1.5;
+}
+
+/* ---- Form ---- */
+.aura-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.aura-field { display: flex; flex-direction: column; gap: 7px; }
+
+.aura-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--aura-text-soft);
+    letter-spacing: 0.02em;
+}
+
+.aura-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.aura-input-icon {
+    position: absolute;
+    left: 16px;
+    width: 18px;
+    height: 18px;
+    color: var(--aura-text-faint);
+    pointer-events: none;
+    transition: color 0.2s var(--aura-ease);
+}
+
+.aura-input-wrap input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px 0 46px;
+    border-radius: var(--aura-radius-md);
+    border: 1px solid var(--aura-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--aura-text);
+    font-family: var(--aura-font-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    transition: border-color 0.22s var(--aura-ease), box-shadow 0.22s var(--aura-ease), background 0.22s var(--aura-ease);
+}
+.aura-input-wrap input::placeholder {
+    color: var(--aura-text-faint);
+    font-weight: 400;
+    transition: opacity 0.2s var(--aura-ease), transform 0.2s var(--aura-ease);
+}
+.aura-input-wrap input:focus::placeholder {
+    opacity: 0.55;
+    transform: translateX(2px);
+}
+.aura-input-wrap input:focus {
+    outline: none;
+    border-color: var(--aura-border-hi);
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 0 0 4px rgba(79, 209, 255, 0.14);
+}
+.aura-input-wrap input:focus-visible {
+    outline: none;
+}
+.aura-input-wrap:focus-within .aura-input-icon {
+    color: var(--aura-cyan);
+}
+.aura-input-wrap input[type="password"] {
+    padding-right: 46px;
+    letter-spacing: 0.06em;
+}
+
+.aura-toggle-visibility {
+    position: absolute;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--aura-text-faint);
+    cursor: pointer;
+    transition: color 0.2s var(--aura-ease), background 0.2s var(--aura-ease);
+}
+.aura-toggle-visibility:hover {
+    color: var(--aura-text);
+    background: rgba(255, 255, 255, 0.06);
+}
+.aura-toggle-visibility svg { width: 18px; height: 18px; }
+
+.aura-form-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: -2px;
+}
+.aura-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--aura-text-soft);
+    cursor: pointer;
+    user-select: none;
+}
+.aura-checkbox input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--aura-cyan);
+    cursor: pointer;
+}
+.aura-forgot {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--aura-cyan);
+    text-decoration: none;
+}
+.aura-forgot:hover { text-decoration: underline; }
+
+.aura-submit {
+    margin-top: 4px;
+    height: 52px;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: var(--aura-radius-md);
+    background: linear-gradient(120deg, var(--aura-cyan), #3BA8D9);
+    color: #071018;
+    font-family: var(--aura-font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(79, 209, 255, 0.22);
+    transition: transform 0.22s var(--aura-ease), box-shadow 0.22s var(--aura-ease), filter 0.22s var(--aura-ease);
+}
+.aura-submit svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.22s var(--aura-ease);
+}
+.aura-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(79, 209, 255, 0.32);
+    filter: brightness(1.05);
+}
+.aura-submit:hover svg { transform: translateX(3px); }
+.aura-submit:active {
+    transform: translateY(0);
+    box-shadow: 0 6px 16px rgba(79, 209, 255, 0.25);
+}
+
+/* ---- Security row / footer ---- */
+.aura-security-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--aura-border);
+    color: var(--aura-text-faint);
+    font-size: 12px;
+    font-weight: 500;
+}
+.aura-security-row svg {
+    width: 15px;
+    height: 15px;
+    color: var(--aura-success);
+    flex-shrink: 0;
+}
+
+.aura-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+    font-family: var(--aura-font-mono);
+    font-size: 11px;
+    color: var(--aura-text-faint);
+    letter-spacing: 0.02em;
+}
+
+/* =========================== RESPONSIVE =========================== */
+
+@media (max-width: 1080px) {
+    .aura-login { grid-template-columns: 1fr; }
+    .aura-brand { display: none; }
+    .aura-login-panel {
+        border-left: none;
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at 20% 15%, rgba(79, 209, 255, 0.08), transparent 42%),
+            radial-gradient(circle at 85% 85%, rgba(79, 209, 255, 0.05), transparent 45%),
+            linear-gradient(160deg, var(--aura-bg) 0%, var(--aura-bg-2) 100%);
+    }
+}
+
+@media (max-width: 480px) {
+    .aura-login-panel { padding: 20px; }
+    .aura-login-card { padding: 32px 22px 26px; border-radius: 20px; }
+    .aura-card-head h2 { font-size: 22px; }
+    .aura-status-row { flex-wrap: wrap; }
+    .aura-clock { display: none; }
+}
+
+/* =========================================================================
+   AURA — Motion Layer
+   Adds ambient, GPU-accelerated animation on top of login.css.
+   Rule for this file: never set a property that affects layout
+   (no width/height/margin/padding/position offsets that shift content).
+   Only transform, opacity, filter, box-shadow, background-position,
+   and animation/transition. Every value here reuses tokens already
+   defined in :root inside login.css — no new colors, no new type.
+   ========================================================================= */
+
+/* ---- shared perspective for 3D tilt (parent already exists, no new DOM) ---- */
+.aura-login-panel {
+    perspective: 1400px;
+}
+.aura-brand {
+    perspective: 1400px;
+}
+
+/* =========================== ENTRANCE SEQUENCE =========================== */
+/* Total runtime ~1.7s, matches spec (1.2–1.8s). Only opacity + transform. */
+
+.aura-brand {
+    animation: aura-enter-left 0.9s var(--aura-ease) both;
+}
+.aura-mesh, .aura-grid, .aura-neural, .aura-particles {
+    animation: aura-fade-in 1.4s var(--aura-ease) both;
+    animation-delay: 0.15s;
+}
+@keyframes aura-enter-left {
+    from { opacity: 0; transform: translate3d(-28px, 0, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes aura-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.aura-mark {
+    animation: aura-mark-scale-in 0.7s var(--aura-ease) both;
+    animation-delay: 0.15s;
+}
+@keyframes aura-mark-scale-in {
+    from { opacity: 0; transform: scale3d(0.7, 0.7, 1) rotate(-6deg); }
+    to   { opacity: 1; transform: scale3d(1, 1, 1) rotate(0deg); }
+}
+
+.aura-wordmark  { animation: aura-fade-up-in 0.6s var(--aura-ease) both; animation-delay: 0.30s; }
+.aura-tagline   { animation: aura-fade-up-in 0.6s var(--aura-ease) both; animation-delay: 0.40s; }
+.aura-subtitle  { animation: aura-fade-up-in 0.6s var(--aura-ease) both; animation-delay: 0.50s; }
+.aura-feature-list li { animation: aura-fade-up-in 0.55s var(--aura-ease) both; }
+.aura-feature-list li:nth-child(1) { animation-delay: 0.60s; }
+.aura-feature-list li:nth-child(2) { animation-delay: 0.68s; }
+.aura-feature-list li:nth-child(3) { animation-delay: 0.76s; }
+.aura-brand-footer { animation: aura-fade-up-in 0.6s var(--aura-ease) both; animation-delay: 0.85s; }
+
+@keyframes aura-fade-up-in {
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Login card: slides from the right, then idle-floats (JS takes over transform
+   once this finishes — see login-motion.js) */
+.aura-login-card {
+    animation: aura-enter-right 0.85s var(--aura-ease) both;
+    animation-delay: 0.25s;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+@keyframes aura-enter-right {
+    from { opacity: 0; transform: translate3d(26px, 10px, 0) scale3d(0.98, 0.98, 1); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+
+.aura-status-row  { animation: aura-fade-up-in 0.5s var(--aura-ease) both; animation-delay: 0.55s; }
+.aura-card-head   { animation: aura-fade-up-in 0.5s var(--aura-ease) both; animation-delay: 0.62s; }
+
+.aura-field { animation: aura-fade-up-in 0.5s var(--aura-ease) both; }
+.aura-field:nth-of-type(1) { animation-delay: 0.72s; }
+.aura-field:nth-of-type(2) { animation-delay: 0.82s; }
+
+.aura-form-meta   { animation: aura-fade-up-in 0.5s var(--aura-ease) both; animation-delay: 0.92s; }
+.aura-submit      { animation: aura-fade-up-in 0.5s var(--aura-ease) both; animation-delay: 1.02s; }
+.aura-security-row{ animation: aura-fade-up-in 0.5s var(--aura-ease) both; animation-delay: 1.12s; }
+.aura-card-footer { animation: aura-fade-up-in 0.5s var(--aura-ease) both; animation-delay: 1.2s; }
+
+/* ============================ AMBIENT MOTION ============================ */
+
+/* Grid: near-imperceptible drift */
+.aura-grid {
+    background-position: 0 0, 0 0;
+    animation: aura-fade-in 1.4s var(--aura-ease) both 0.15s,
+               aura-grid-drift 40s linear infinite;
+    will-change: background-position;
+}
+@keyframes aura-grid-drift {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 84px 0, 0 84px; }
+}
+
+/* Soft moving light blobs (JS-injected, decorative only, reuse existing tokens) */
+.aura-glow-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+    pointer-events: none;
+    opacity: 0.35;
+    will-change: transform, opacity;
+}
+.aura-glow-blob--cyan {
+    background: radial-gradient(circle, rgba(79, 209, 255, 0.40), transparent 70%);
+    animation: aura-blob-drift-a 26s ease-in-out infinite;
+}
+.aura-glow-blob--violet {
+    background: radial-gradient(circle, rgba(168, 216, 240, 0.30), transparent 70%);
+    animation: aura-blob-drift-b 32s ease-in-out infinite;
+}
+@keyframes aura-blob-drift-a {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.30; }
+    50%      { transform: translate3d(5%, 6%, 0) scale(1.12); opacity: 0.45; }
+}
+@keyframes aura-blob-drift-b {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.25; }
+    50%      { transform: translate3d(-6%, -4%, 0) scale(1.08); opacity: 0.40; }
+}
+
+/* Neural network: nodes breathe with a tiny positional drift, lines brighten
+   unevenly so the graph reads as "alive" rather than metronomic */
+.aura-neural-nodes circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: aura-node-glow 4.5s ease-in-out infinite,
+               aura-node-drift 7s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+@keyframes aura-node-drift {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50%      { transform: translate3d(var(--nx, 3px), var(--ny, -3px), 0); }
+}
+.aura-neural-lines line {
+    will-change: opacity;
+}
+
+/* Extra particles injected by JS reuse this class (spans already styled by
+   login.css .aura-particles span; this just varies size/speed per instance
+   through inline custom properties set at creation time) */
+.aura-particles span {
+    animation-name: aura-float;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+}
+
+/* ============================ LOGO MICRO-MOTION ========================== */
+
+.aura-mark {
+    animation: aura-mark-scale-in 0.7s var(--aura-ease) both 0.15s,
+               aura-logo-idle 6.5s ease-in-out infinite 0.9s;
+    transform-box: fill-box;
+    will-change: transform, filter;
+}
+@keyframes aura-logo-idle {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); filter: drop-shadow(0 8px 20px rgba(79, 209, 255, 0.22)); }
+    50%      { transform: translate3d(0, -3px, 0) rotate(1.5deg); filter: drop-shadow(0 12px 26px rgba(79, 209, 255, 0.32)); }
+}
+
+/* ============================ GLASS CARD SHIMMER ========================= */
+
+.aura-login-card {
+    overflow: hidden;
+    isolation: isolate;
+}
+.aura-login-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.10) 48%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.10) 52%, transparent 60%);
+    background-size: 250% 250%;
+    background-position: -40% -40%;
+    animation: aura-card-shimmer 9s ease-in-out infinite;
+    pointer-events: none;
+    will-change: background-position;
+}
+.aura-login-card > * {
+    position: relative;
+    z-index: 1;
+}
+@keyframes aura-card-shimmer {
+    0%, 15%   { background-position: -60% -60%; }
+    50%       { background-position: 30% 30%; }
+    85%, 100% { background-position: 120% 120%; }
+}
+
+/* Hover: glass border + shadow intensify (tilt itself is handled in JS) */
+.aura-login-card {
+    transition: box-shadow 0.35s var(--aura-ease), border-color 0.35s var(--aura-ease);
+}
+.aura-login-card.is-hovering {
+    border-color: var(--aura-border-hi);
+    box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(79, 209, 255, 0.16) inset,
+        0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+/* ============================ STATUS INDICATOR =========================== */
+
+.aura-status-dot {
+    position: relative;
+}
+.aura-status-dot::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    border: 1px solid var(--aura-success);
+    opacity: 0;
+    animation: aura-radar 2.6s ease-out infinite;
+}
+@keyframes aura-radar {
+    0%   { transform: scale(1);   opacity: 0.6; }
+    80%  { transform: scale(4.2); opacity: 0; }
+    100% { transform: scale(4.2); opacity: 0; }
+}
+
+/* ============================ INPUTS ====================================== */
+
+.aura-input-wrap input {
+    will-change: box-shadow, border-color;
+}
+.aura-input-wrap input:focus {
+    box-shadow: 0 0 0 4px rgba(79, 209, 255, 0.14), 0 0 22px rgba(79, 209, 255, 0.12);
+}
+.aura-input-wrap:focus-within .aura-input-icon {
+    transform: scale(1.08);
+}
+.aura-input-icon {
+    transition: color 0.2s var(--aura-ease), transform 0.2s var(--aura-ease);
+}
+
+/* ============================ BUTTON ====================================== */
+
+.aura-submit {
+    background-size: 200% 100%;
+    background-position: 0% 50%;
+    animation: aura-fade-up-in 0.5s var(--aura-ease) both 1.02s,
+               aura-btn-gradient 6s ease-in-out infinite 1.6s;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+@keyframes aura-btn-gradient {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+}
+.aura-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(7, 16, 24, 0.35);
+    transform: scale(0);
+    opacity: 0.6;
+    animation: aura-ripple-out 0.6s ease-out forwards;
+    pointer-events: none;
+    z-index: 0;
+}
+@keyframes aura-ripple-out {
+    to { transform: scale(1); opacity: 0; }
+}
+
+/* ============================ CLOCK ======================================= */
+
+.aura-clock {
+    transition: opacity 0.18s ease;
+}
+.aura-clock.is-updating {
+    opacity: 0.35;
+}
+
+/* ============================ REDUCED MOTION ============================= */
+/* login.css already zeroes animation/transition durations globally under
+   prefers-reduced-motion; this just makes sure JS-driven idle motion is
+   also skipped (see login-motion.js checking the same media query). */
+@media (prefers-reduced-motion: reduce) {
+    .aura-login-card::before { display: none; }
+    .aura-status-dot::after { display: none; }
+}
+
+.hero-title {
+    text-align: center;
+}
+
+.hero-subtitle {
+    text-align: center;
+}
+
+.hero-description {
+    text-align: center;
+}
+
+.aura-logo{
+    width:160px;
+    height:auto;
+    display:block;
+
+    margin-bottom:24px;
+
+    filter:
+        drop-shadow(0 0 18px rgba(79,209,255,.25))
+        drop-shadow(0 10px 30px rgba(0,0,0,.45));
+
+    transition:.35s;
+}
+
+.aura-logo:hover{
+    transform:scale(1.03);
+}
