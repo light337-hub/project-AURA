@@ -136,17 +136,14 @@
         </div>
 
         <div class="mb-3">
-            <label class="aura-label">App Password</label>
-            <input
-                type="password"
-                name="app_password"
-                class="aura-input"
-                placeholder="{{ 'Leave blank to keep existing password' if settings else 'Enter app password' }}"
-                autocomplete="new-password"
-            >
-            {% if settings %}
-            <div class="aura-hint">Leave blank to keep the currently saved password.</div>
-            {% endif %}
+            <label class="aura-label">SMTP App Password</label>
+            <div class="aura-input" aria-readonly="true" style="opacity:0.8;">
+                Managed by the server environment
+            </div>
+            <div class="aura-hint">
+                For security, SMTP credentials are not stored in the application database or submitted from this page.
+                Set <code>AURA_SMTP_APP_PASSWORD</code> in the server's private environment variables, then restart the application.
+            </div>
         </div>
 
         <div class="mb-4">
