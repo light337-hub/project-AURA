@@ -875,8 +875,13 @@ def compose_email():
         smtp_server = settings["smtp_server"]
         smtp_port = settings["smtp_port"]
         sender_email = settings["sender_email"]
-        app_password = settings["app_password"]
+        app_password = os.environ.get("AURA_SMTP_APP_PASSWORD", "")
         enable_tls = settings["enable_tls"]
+
+        if not app_password:
+            conn.close()
+            flash("Configure AURA_SMTP_APP_PASSWORD in the server environment before sending email.", "danger")
+            return redirect(url_for("email.compose_email"))
 
         # Sender info from session
         sender_id = session.get("user_id")
@@ -1218,8 +1223,13 @@ def send_reports():
         smtp_server = settings["smtp_server"]
         smtp_port = settings["smtp_port"]
         sender_email = settings["sender_email"]
-        app_password = settings["app_password"]
+        app_password = os.environ.get("AURA_SMTP_APP_PASSWORD", "")
         enable_tls = settings["enable_tls"]
+
+        if not app_password:
+            conn.close()
+            flash("Configure AURA_SMTP_APP_PASSWORD in the server environment before sending reports.", "danger")
+            return redirect(url_for("email.send_reports"))
 
         # Sender info from session
         sender_id = session.get("user_id")
