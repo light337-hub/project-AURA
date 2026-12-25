@@ -1,10 +1,11 @@
 import sqlite3
 import pandas as pd
+from utils.db import get_db
 
-DATABASE = "database.db"
+DATABASE = None
 CSV_FILE = "datasets/master/employees_master.csv"
 
-conn = sqlite3.connect(DATABASE)
+conn = get_db()
 cursor = conn.cursor()
 
 employees = pd.read_csv(CSV_FILE)
