@@ -35,7 +35,9 @@ email_bp = Blueprint("email", __name__)
 
 
 def get_db_connection():
-    conn = sqlite3.connect(current_app.config.get("DATABASE", "database.db"))
+    database_path = current_app.config.get("DATABASE", "instance/aura.db")
+    os.makedirs(os.path.dirname(database_path), exist_ok=True) if os.path.dirname(database_path) else None
+    conn = sqlite3.connect(database_path)
     conn.row_factory = sqlite3.Row
     return conn
 
