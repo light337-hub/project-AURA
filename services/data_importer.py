@@ -1,13 +1,14 @@
 import sqlite3
 import pandas as pd
+from utils.db import get_db
 
-DATABASE = "database.db"
+DATABASE = None
 
 EMPLOYEE_FILE = "datasets/master/employees_master.csv"
 
 
 def connect_db():
-    return sqlite3.connect(DATABASE)
+    return get_db()
 
 
 def import_employees():
