@@ -1,4 +1,8 @@
+import hmac
+import os
+
 from flask import Flask, render_template, request, redirect, session
+from werkzeug.security import check_password_hash, generate_password_hash
 from routes.email import email_bp
 from routes.dashboard import dashboard
 from routes.employees import employees
@@ -13,8 +17,14 @@ from routes.smart_report_ai import smart_report_ai
 from routes.meetings import meetings
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "aura_super_secret_key_2026"
-app.config["DATABASE"] = "database.db"
+_secret_key = os.environ.get("FLASK_SECRET_KEY")
+if not _secret_key:
+    raise RuntimeError("FLASK_SECRET_KEY must be set in the environment before starting AURA.")
+app.config["SECRET_KEY"] = _secret_key
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("FLASK_COOKIE_SECURE", "0") == "1"
+app.config["DATABASE"] = os.environ.get("AURA_DATABASE", "database.db")
 
 from services.scheduler import start_scheduler
 start_scheduler()
@@ -63,9 +73,25 @@ def login():
     if user["status"] != "Active":
         return "Your account has been deactivated. Please contact your manager or HR."
 
-    if user["password"] != password:
+    stored_password = user["password"] or ""
+    if stored_password.startswith(("scrypt:", "pbkdf2:")):
+        password_valid = check_password_hash(stored_password, password)
+    else:
+        # Backward-compatible one-time upgrade for existing plaintext accounts.
+        password_valid = hmac.compare_digest(stored_password, password)
+        if password_valid:
+            upgrade_db = get_db()
+            upgrade_db.execute(
+                "UPDATE users SET password = ? WHERE user_id = ?",
+                (generate_password_hash(password), user["user_id"])
+            )
+            upgrade_db.commit()
+            upgrade_db.close()
+
+    if not password_valid:
         return "Invalid username or password."
 
+    session.clear()
     session["user_id"] = user["user_id"]
     session["company_id"] = user["company_id"]
     session["role"] = user["role"]
@@ -83,4 +109,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+    app.run(debug=False, use_reloader=False)
