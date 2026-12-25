@@ -1,4 +1,7 @@
-from flask import Blueprint, render_template, request, redirect, session
+import secrets
+
+from flask import Blueprint, render_template, request, redirect, session, flash
+from werkzeug.security import generate_password_hash
 from utils.db import get_db
 import sqlite3
 
@@ -159,7 +162,7 @@ def add_employee():
                     request.form["company_id"],
                     request.form["employee_name"],
                     request.form["email"],
-                    "123456",
+                    generate_password_hash(secrets.token_urlsafe(18)),
                     "Employee",
                     username,
                     request.form["status"]
@@ -179,6 +182,10 @@ def add_employee():
                 ))
 
                 db.commit()
+                flash(
+                    "Employee account created. Provide the initial password through the approved onboarding process.",
+                    "success",
+                )
                 return redirect("/employees")
 
             except sqlite3.IntegrityError as e:
