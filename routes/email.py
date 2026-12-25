@@ -559,7 +559,7 @@ def test_smtp_connection():
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT smtp_server, smtp_port, sender_email, app_password, enable_tls
+        SELECT smtp_server, smtp_port, sender_email, enable_tls
         FROM email_settings
         ORDER BY id DESC
         LIMIT 1
@@ -892,7 +892,7 @@ def compose_email():
 
         # Load SMTP settings
         cursor.execute("""
-            SELECT smtp_server, smtp_port, sender_email, app_password, enable_tls
+            SELECT smtp_server, smtp_port, sender_email, enable_tls
             FROM email_settings
             ORDER BY id DESC
             LIMIT 1
@@ -1234,7 +1234,6 @@ def send_reports():
             SELECT smtp_server,
                    smtp_port,
                    sender_email,
-                   app_password,
                    enable_tls
             FROM email_settings
             ORDER BY id DESC
