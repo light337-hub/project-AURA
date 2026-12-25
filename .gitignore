@@ -4,3 +4,10 @@ venv/
 __pycache__/
 *.pyc
 instance/
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.bak
