@@ -465,7 +465,6 @@ def smtp_settings():
             smtp_server,
             smtp_port,
             sender_email,
-            app_password,
             enable_tls
         FROM email_settings
         ORDER BY id DESC
