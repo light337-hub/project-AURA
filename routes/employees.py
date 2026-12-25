@@ -1,4 +1,7 @@
-from flask import Blueprint, render_template, request, redirect, session
+import secrets
+
+from flask import Blueprint, render_template, request, redirect, session, flash
+from werkzeug.security import generate_password_hash
 from utils.db import get_db
 import sqlite3
 
@@ -142,7 +145,10 @@ def add_employee():
 
                 username = f"employee{last + 1}"
 
-                # Create user account
+                # Generate a unique one-time password; never use a shared default.
+                temporary_password = secrets.token_urlsafe(12)
+
+                # Create user account with a password hash.
                 cursor = db.execute("""
                     INSERT INTO users
                     (
@@ -159,7 +165,7 @@ def add_employee():
                     request.form["company_id"],
                     request.form["employee_name"],
                     request.form["email"],
-                    "123456",
+                    generate_password_hash(temporary_password),
                     "Employee",
                     username,
                     request.form["status"]
@@ -179,6 +185,12 @@ def add_employee():
                 ))
 
                 db.commit()
+                flash(
+                    f"Employee account created. Username: {username} | "
+                    f"One-time temporary password: {temporary_password}. "
+                    "Share it securely; it will not be shown again.",
+                    "success"
+                )
                 return redirect("/employees")
 
             except sqlite3.IntegrityError as e:
