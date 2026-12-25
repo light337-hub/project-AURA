@@ -145,6 +145,9 @@ def add_employee():
 
                 username = f"employee{last + 1}"
 
+                # Generate a one-time credential for the manager to share securely.
+                temporary_password = secrets.token_urlsafe(12)
+
                 # Create user account
                 cursor = db.execute("""
                     INSERT INTO users
@@ -162,7 +165,7 @@ def add_employee():
                     request.form["company_id"],
                     request.form["employee_name"],
                     request.form["email"],
-                    generate_password_hash(secrets.token_urlsafe(18)),
+                    generate_password_hash(temporary_password),
                     "Employee",
                     username,
                     request.form["status"]
@@ -183,7 +186,7 @@ def add_employee():
 
                 db.commit()
                 flash(
-                    "Employee account created. Provide the initial password through the approved onboarding process.",
+                    f"Employee account created. Username: {username}. Temporary password: {temporary_password}. Share it securely and ask the employee to change it after first login.",
                     "success",
                 )
                 return redirect("/employees")
