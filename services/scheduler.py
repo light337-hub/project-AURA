@@ -71,7 +71,7 @@ from utils.pdf_generator import (
 # --------------------------------------------------------------------------
 # Configuration & logging
 # --------------------------------------------------------------------------
-DB_PATH = "database.db"
+DB_PATH = os.environ.get("AURA_DATABASE", "instance/aura.db")
 logger = logging.getLogger("aura.scheduler")
 if not logger.handlers:
     handler = logging.StreamHandler()
