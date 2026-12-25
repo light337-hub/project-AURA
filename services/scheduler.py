@@ -234,14 +234,22 @@ def _get_active_smtp_settings(conn):
             SELECT smtp_server,
                    smtp_port,
                    sender_email,
-                   app_password,
                    enable_tls
             FROM email_settings
             ORDER BY id DESC
             LIMIT 1
             """
         )
-        return cur.fetchone()
+        settings = cur.fetchone()
+        if settings is None:
+            return None
+        return {
+            "smtp_server": settings["smtp_server"],
+            "smtp_port": settings["smtp_port"],
+            "sender_email": settings["sender_email"],
+            "app_password": os.environ.get("AURA_SMTP_APP_PASSWORD", ""),
+            "enable_tls": settings["enable_tls"],
+        }
     except sqlite3.Error as exc:
         logger.error("Failed to load SMTP settings: %s", exc)
         return None
