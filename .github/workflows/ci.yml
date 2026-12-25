@@ -26,7 +26,7 @@ jobs:
       - name: Compile application modules
         run: python -m compileall -q app.py routes services utils database
 
-      - name: Check import and environment guidance
+      - name: Check environment template
         run: |
           test -f .env.example
           grep -q "FLASK_SECRET_KEY" .env.example
