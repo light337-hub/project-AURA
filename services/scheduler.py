@@ -213,13 +213,15 @@ AI-Powered Enterprise Decision Intelligence
 # --------------------------------------------------------------------------
 def get_db_connection():
     """
-    Open a new sqlite3 connection to the AURA database.
-    Uses row_factory = sqlite3.Row so columns can be accessed by name,
-    and check_same_thread=False since APScheduler runs jobs on a
-    background thread.
+    Open a new SQLite connection to the configured AURA database.
     """
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    database_directory = os.path.dirname(DB_PATH)
+    if database_directory:
+        os.makedirs(database_directory, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=30)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 30000;")
     return conn
 
 
