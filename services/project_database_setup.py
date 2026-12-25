@@ -1,8 +1,9 @@
 import sqlite3
+from utils.db import get_db
 import random
 from datetime import datetime, timedelta
 
-conn = sqlite3.connect("database.db")
+conn = get_db()
 cursor = conn.cursor()
 
 companies = [1, 2, 3]

@@ -71,7 +71,7 @@ from utils.pdf_generator import (
 # --------------------------------------------------------------------------
 # Configuration & logging
 # --------------------------------------------------------------------------
-DB_PATH = "database.db"
+DB_PATH = os.environ.get("AURA_DATABASE", "instance/aura.db")
 logger = logging.getLogger("aura.scheduler")
 if not logger.handlers:
     handler = logging.StreamHandler()
@@ -213,13 +213,15 @@ AI-Powered Enterprise Decision Intelligence
 # --------------------------------------------------------------------------
 def get_db_connection():
     """
-    Open a new sqlite3 connection to the AURA database.
-    Uses row_factory = sqlite3.Row so columns can be accessed by name,
-    and check_same_thread=False since APScheduler runs jobs on a
-    background thread.
+    Open a new SQLite connection to the configured AURA database.
     """
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    database_directory = os.path.dirname(DB_PATH)
+    if database_directory:
+        os.makedirs(database_directory, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False, timeout=30)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON;")
+    conn.execute("PRAGMA busy_timeout = 30000;")
     return conn
 
 
@@ -234,14 +236,22 @@ def _get_active_smtp_settings(conn):
             SELECT smtp_server,
                    smtp_port,
                    sender_email,
-                   app_password,
                    enable_tls
             FROM email_settings
             ORDER BY id DESC
             LIMIT 1
             """
         )
-        return cur.fetchone()
+        settings = cur.fetchone()
+        if settings is None:
+            return None
+        return {
+            "smtp_server": settings["smtp_server"],
+            "smtp_port": settings["smtp_port"],
+            "sender_email": settings["sender_email"],
+            "app_password": os.environ.get("AURA_SMTP_APP_PASSWORD", ""),
+            "enable_tls": settings["enable_tls"],
+        }
     except sqlite3.Error as exc:
         logger.error("Failed to load SMTP settings: %s", exc)
         return None

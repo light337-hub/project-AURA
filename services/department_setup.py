@@ -1,6 +1,6 @@
 import sqlite3
-
-conn = sqlite3.connect("database.db")
+from utils.db import get_db
+conn = get_db()
 cursor = conn.cursor()
 
 departments = [

@@ -1,6 +1,7 @@
 import sqlite3
+from utils.db import get_db
 import random
-conn = sqlite3.connect("database.db")
+conn = get_db()
 cursor = conn.cursor()
 cursor.execute("SELECT employee_id FROM employees")
 employees = cursor.fetchall()

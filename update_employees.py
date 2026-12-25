@@ -1,8 +1,9 @@
 import random
 import sqlite3
+from utils.db import get_db
 from datetime import datetime, timedelta
 
-db = sqlite3.connect("database.db")
+db = get_db()
 cursor = db.cursor()
 names = [
     "Rahul Sharma",
