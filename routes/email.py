@@ -493,59 +493,36 @@ def save_smtp_settings():
     app_password = request.form.get("app_password", "").strip()
     enable_tls = 1 if request.form.get("enable_tls") == "1" else 0
 
-    error = False
-
-    if not smtp_server:
-        flash("SMTP Server is required.", "danger")
-        error = True
-
-    if not smtp_port:
-        flash("SMTP Port is required.", "danger")
-        error = True
-    else:
-        try:
-            smtp_port = int(smtp_port)
-        except ValueError:
-            flash("SMTP Port must be a valid number.", "danger")
-            error = True
-
-    if not sender_email:
-        flash("Sender Email is required.", "danger")
-        error = True
-
-    if error:
+    if not smtp_server or not smtp_port or not sender_email:
+        flash("SMTP server, port and sender email are required.", "danger")
+        return redirect(url_for("email.smtp_settings"))
+    try:
+        smtp_port = int(smtp_port)
+    except ValueError:
+        flash("SMTP port must be a valid number.", "danger")
         return redirect(url_for("email.smtp_settings"))
 
     conn = get_db_connection()
     cursor = conn.cursor()
-
-    cursor.execute("SELECT id, app_password FROM email_settings ORDER BY id DESC LIMIT 1")
+    # Keep SMTP credentials out of SQLite. A blank input leaves the environment credential unchanged.
+    cursor.execute("SELECT id FROM email_settings ORDER BY id DESC LIMIT 1")
     existing = cursor.fetchone()
-
-    if existing and not app_password:
-        app_password = existing["app_password"]
 
     if existing:
         cursor.execute("""
             UPDATE email_settings
-            SET smtp_server = ?,
-                smtp_port = ?,
-                sender_email = ?,
-                app_password = ?,
-                enable_tls = ?
+            SET smtp_server = ?, smtp_port = ?, sender_email = ?, app_password = '', enable_tls = ?
             WHERE id = ?
-        """, (smtp_server, smtp_port, sender_email, app_password, enable_tls, existing["id"]))
+        """, (smtp_server, smtp_port, sender_email, enable_tls, existing["id"]))
     else:
         cursor.execute("""
-            INSERT INTO email_settings
-                (smtp_server, smtp_port, sender_email, app_password, enable_tls)
-            VALUES (?, ?, ?, ?, ?)
-        """, (smtp_server, smtp_port, sender_email, app_password, enable_tls))
+            INSERT INTO email_settings (smtp_server, smtp_port, sender_email, app_password, enable_tls)
+            VALUES (?, ?, ?, '', ?)
+        """, (smtp_server, smtp_port, sender_email, enable_tls))
 
     conn.commit()
     conn.close()
-
-    flash("SMTP settings saved successfully.", "success")
+    flash("SMTP settings saved. Configure AURA_SMTP_APP_PASSWORD in the server environment.", "success")
     return redirect(url_for("email.smtp_settings"))
 
 
@@ -557,7 +534,6 @@ def test_smtp_connection():
 
     conn = get_db_connection()
     cursor = conn.cursor()
-
     cursor.execute("""
         SELECT smtp_server, smtp_port, sender_email, enable_tls
         FROM email_settings
@@ -567,32 +543,24 @@ def test_smtp_connection():
     settings = cursor.fetchone()
     conn.close()
 
-    if settings is None:
-        flash("No SMTP settings found. Please save settings first.", "danger")
+    app_password = os.environ.get("AURA_SMTP_APP_PASSWORD", "")
+    if settings is None or not app_password:
+        flash("SMTP settings or AURA_SMTP_APP_PASSWORD are missing. Configure the server environment first.", "danger")
         return redirect(url_for("email.smtp_settings"))
 
-    smtp_server = settings["smtp_server"]
-    smtp_port = settings["smtp_port"]
-    sender_email = settings["sender_email"]
-    app_password = settings["app_password"]
-    enable_tls = settings["enable_tls"]
-
     try:
-        server = smtplib.SMTP(smtp_server, smtp_port, timeout=10)
+        server = smtplib.SMTP(settings["smtp_server"], settings["smtp_port"], timeout=10)
         server.ehlo()
-
-        if enable_tls:
+        if settings["enable_tls"]:
             server.starttls()
             server.ehlo()
-
-        server.login(sender_email, app_password)
+        server.login(settings["sender_email"], app_password)
         server.quit()
-
-        flash("Connection successful. SMTP credentials are valid.", "success")
+        flash("SMTP connection successful.", "success")
     except smtplib.SMTPAuthenticationError:
-        flash("Connection failed: authentication error. Check sender email and app password.", "danger")
-    except (smtplib.SMTPException, OSError) as e:
-        flash(f"Connection failed: {str(e)}", "danger")
+        flash("SMTP authentication failed. Check the server-side credential.", "danger")
+    except (smtplib.SMTPException, OSError):
+        flash("SMTP connection failed. Check server settings and connectivity.", "danger")
 
     return redirect(url_for("email.smtp_settings"))
 
